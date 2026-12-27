@@ -1,4 +1,4 @@
-<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/wayfarer.gif" alt="雪铃酒馆。剑靠着椅背，黑猫捧起一杯热茶，白猫舔了舔鼻子。点击走进酒馆。"></a>
+<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="./docs/art/wisp.gif" alt="雪铃酒馆。剑刃泛着蓝光，黑猫捧杯，白猫舔鼻子，银渐层散成一缕烟，换了把椅子。点击走进酒馆。"></a>
 
 <h2 align="center">Antares</h2>
 
@@ -39,6 +39,8 @@
 
 <p align="center"><a href="https://lindali113.github.io/LindaLi113/snowbell.html">雪铃夜班 · Snowbell</a>　 / 　<a href="https://lindali113.github.io/LindaLi113/twinstars.html">雪径双星 · Twin Stars</a></p>
 
-<p align="center"><sub>星盘上有五封信。收齐了，点点白猫。</sub></p>
+<p align="center"><sub>星盘上有五封信。收齐了，点点白猫。走累了，找银渐层捎一程。</sub></p>
 
 <a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/boardwalk.gif" alt="机器狗追着白猫的红骰子跑过木栈道，沿栈道返回酒馆"></a>
+
+<img width="100%" src="./docs/art/steel.svg" alt="过去一年的公开贡献日历。剑穿过日期，经过有贡献的格子时擦出一点星火。">
