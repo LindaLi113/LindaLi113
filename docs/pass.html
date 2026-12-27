@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,noimageindex">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#091620">
+<title>雪径双星 · 守灯夜</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd797;--mint:#8cebdc;--dim:#a9c0ce;--ink:#eff8ff;--mono:"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 40% 0%,#174046 0%,transparent 60%),#08131e;min-height:100svh;font:15px/1.5 system-ui,"Microsoft Yahei",sans-serif}
+main{width:min(1120px,100%,max(795px,calc((100svh - 230px)*1.78)));margin:auto;padding:14px 16px 18px}
+header,nav,.tools,section,.group,.talk,.rune,.route{display:flex;align-items:center}
+header,section,.talk{justify-content:space-between}
+header{gap:8px;margin:0 0 12px}
+mark{background:none;color:var(--gold);font:600 clamp(18px,2.5vw,26px)/1.15 Georgia,'Songti SC',SimSun,serif;letter-spacing:2px}
+small{color:var(--mint);font:11px/1.7 var(--mono);letter-spacing:2px}
+a,button{color:inherit;font:inherit;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a:hover{color:var(--gold)}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+nav,.tools,.group{gap:8px}
+nav{gap:16px;color:#cee2e5;font-size:14px}
+nav a+a{color:var(--mint)}
+button,.pick{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #49616c;box-shadow:inset 0 1px #385265,inset 0 -4px #0d192c,0 2px #060d16;background:#1d3142;color:#d2e6e7;padding:6px 12px;min-height:36px;cursor:pointer;user-select:none;-webkit-user-select:none}
+button:hover,.pick:hover,button[aria-pressed=true]{color:var(--gold);border-color:#af8a58;background:#27394a}
+button.held,button:active{box-shadow:inset 0 3px #071321;background:#264e53;color:#f9ebbe;transform:translateY(1px)}
+.tools button{padding:5px 10px;min-width:36px;font:600 14px var(--mono)}
+section{margin-bottom:10px}
+.rune{gap:12px}.rune svg{height:38px;width:26px}.rune small{display:block}
+.route{gap:12px;color:var(--gold);font:600 14px var(--mono)}.route svg{width:88px;height:22px}
+figure{margin:0;position:relative;padding:5px;background:linear-gradient(#986843 1px,#50362d 1px,#221e25 5px,#69422e);border:1px solid #d69b5e;box-shadow:0 0 0 2px #100f18,0 8px 36px #0005}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none;cursor:crosshair;outline:1px solid #071423}
+figure>i{width:14px;height:14px;background:linear-gradient(135deg,#ffcb73,#956346 56%,transparent 57%);position:absolute;top:0;left:0;pointer-events:none}
+figure>i:nth-of-type(2){right:0;left:auto;transform:rotate(90deg)}figure>i:nth-of-type(3){bottom:0;top:auto;transform:rotate(-90deg)}figure>i:nth-of-type(4){inset:auto 0 0 auto;transform:rotate(180deg)}
+.talk{gap:12px;color:#def0fa;background:linear-gradient(90deg,#1c303e,#102337);border:1px solid #395262;border-top:none;padding:11px 14px;min-height:54px}
+.talk div{display:flex;gap:12px;align-items:center}.talk b{color:var(--gold);font-weight:600;white-space:nowrap}.talk small{letter-spacing:1px;white-space:nowrap;font-size:14px}
+.deck{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
+#guide{color:var(--dim);font-size:13px;max-width:44%;margin:0}
+.group button{height:56px;position:relative;padding:10px 14px;min-width:84px;touch-action:none;overflow:hidden;font-weight:650}
+.group svg{width:24px;height:24px;pointer-events:none;flex:none}
+#cut{color:#fff0b3;background:linear-gradient(#714932,#4a3129);border-color:#bd8954;box-shadow:inset 0 2px #a4784d,inset 0 -4px #291c21,0 2px #060d16}
+#cut.held{background:#925c33}
+#guard,#mist{color:var(--mint)}
+#mist i{position:absolute;left:0;bottom:1px;width:100%;height:3px;background:var(--mint);transform-origin:left;pointer-events:none}
+kbd{font:12px var(--mono);opacity:.78;border:1px solid #ffffff53;padding:1px 4px}
+#stick{display:none;width:104px;height:104px;border-radius:50%;position:relative;padding:0;touch-action:none;flex:none;background:repeating-radial-gradient(circle,#213f4f 0 28%,#132733 29% 54%,#4b7374 56%,#172537 57% 67%,#976944 68%);color:#97cbc8}
+#stick span{position:absolute;inset:0;display:flex;justify-content:center;font-size:10px;pointer-events:none}
+#stick span:nth-child(2){transform:rotate(90deg)}#stick span:nth-child(3){transform:rotate(180deg)}#stick span:nth-child(4){transform:rotate(270deg)}
+#stick i{width:37%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 32%,#679ca0,#293e50 67%);border:2px solid #dab07b;box-shadow:0 3px 0 #122230;pointer-events:none}
+#veil{position:absolute;inset:0;background:#04101eca;display:grid;place-items:center;z-index:2;overflow:auto}
+[hidden]{display:none!important}
+article{width:min(94%,415px);background:#142537;border:1px solid #dfa85e;box-shadow:0 0 0 4px #19202c,0 0 0 5px #74553d;padding:18px;text-align:center;margin:12px auto}
+article h2{font:700 23px/1.2 Georgia,SimSun,serif;color:var(--gold);margin:0 0 10px}article p{white-space:pre-line;margin:10px 0 16px}
+article div{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+#go{color:var(--gold)}
+@media(pointer:coarse),(max-width:770px){
+ main{padding:11px 9px;max-width:100%}#stick{display:flex}.deck{flex-wrap:wrap;gap:9px;margin-top:10px}#guide{order:3;max-width:none;width:100%;text-align:center;font-size:12px}kbd{display:none}
+ .group{gap:6px}.group button{flex-direction:column;min-width:58px;height:68px;gap:2px;padding:5px 9px;font-size:14px}
+ .group button#cut{height:80px;min-width:70px}
+ .talk{padding:8px;gap:6px;font-size:14px;min-height:58px}.talk div{gap:7px}.talk small{font-size:12px}
+ nav{gap:10px;font-size:13px}.tools{gap:5px}.tools button{padding:4px 7px;min-width:34px;min-height:34px;font-size:13px}
+ .rune{gap:6px}.rune small{font-size:10px;letter-spacing:1px}.route{gap:6px;font-size:12px}.route svg{width:62px}figure{padding:3px}
+ article{font-size:13px;padding:9px}article h2{font-size:18px;margin:0}article p{margin:6px 0}article button,.pick{font-size:13px;padding:4px 8px}
+}
+@media(max-width:365px){#stick{width:86px;height:86px}.group button{padding:3px;min-width:50px;font-size:13px}.group button#cut{min-width:58px}.route svg{width:48px}nav{font-size:12px;gap:7px}.tools{gap:4px}.tools button{min-width:30px;padding:4px 6px}}
+@media(max-height:520px) and (orientation:landscape){
+ main{padding:3px 5px}section,#guide{display:none}header{margin:0 4px 4px}figure{width:min(100%,calc((100svh - 52px)*1.777));margin:auto}
+ #stick{display:flex}.deck{margin:0;position:fixed;inset:auto 8px 8px;z-index:1;opacity:.85;pointer-events:none}.deck>*{pointer-events:auto}
+ .talk{position:absolute;top:46px;left:50%;transform:translateX(-50%);min-height:0;font-size:12px;padding:4px 8px;background:#122235cd;border:0;pointer-events:none}.talk small,.talk b{display:none}
+ .group button,.group button#cut{height:54px;font-size:12px;min-width:50px;flex-direction:column;padding:3px;gap:0}
+ .group kbd{display:none}#stick{width:82px;height:82px}body.cover .deck,body.cover .talk{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav><a href="index.html?ride=silver" id="inn">← 回酒馆</a><a id="puzzles" href="twinstars.html">双星解谜</a></nav>
+<div class="tools">
+<button id="sound" aria-pressed="false">♪</button><button id="lang">EN</button><button id="pause">Ⅱ</button>
+</div>
+</header>
+<section>
+<div class="rune"><svg viewBox="0 0 23 36" shape-rendering="crispEdges" aria-hidden="true"><path fill="none" stroke="#e55447" stroke-width="2" d="M11 0v6l9 9-9 9-9-9 9-9M6 10l10 10M16 10 6 20M6 20v11m10-11v11"/><path fill="#ff7462" d="M4 27h4v8H4zM14 27h4v8h-4z"/><path fill="#ffda86" d="M9 13h4v4H9zM4 26h4v2H4zM14 26h4v2h-4z"/></svg><div><mark id="name">雪径双星</mark><small id="subtitle">TWIN STARS · NIGHT RIDE</small></div></div>
+<div class="route"><span id="stage"></span><svg aria-hidden="true" viewBox="0 0 88 22"><path d="M10 11H78" stroke="#91603e" stroke-width="2"/><g stroke="#d3aa75" stroke-width="2" fill="#1a2935"><path d="M10 3l8 8-8 8-8-8z"/><path d="M44 3l8 8-8 8-8-8z"/><path d="M78 3l8 8-8 8-8-8z"/></g></svg></div>
+</section>
+<figure>
+<canvas id="road" tabindex="0" width="576" height="324" aria-label="雪径双星" aria-describedby="guide"></canvas><i></i><i></i><i></i><i></i>
+<div hidden id="veil"><article role="dialog" aria-labelledby="head"><h2 id="head"></h2><p id="note"></p><div><button id="go"></button><a class="pick" id="home" href="index.html?ride=silver">回酒馆</a></div></article></div>
+</figure>
+<div class="talk"><div role="status"><b id="who">银渐层</b><span id="line"></span></div><small id="fish"></small></div>
+<div class="deck">
+<button id="stick" aria-label="移动"><span>▲</span><span>▲</span><span>▲</span><span>▲</span><i></i></button>
+<p id="guide"></p>
+<div class="group">
+<button id="guard"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#528eaf" stroke="#b6edff" stroke-width="2" d="M3 5l9-3 9 3v8l-4 6-5 3-6-4-3-5z"/><path fill="#daffff" d="M11 4h2v15h-2zM7 9h10v2H7z"/></svg><span></span><kbd>K</kbd></button>
+<button id="mist"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#91eadd" stroke-width="2" fill="none" d="M1 9h13c6 0 3-9-1-5M5 14h14c4 0 4-6 0-6M2 19h10c5 0 3-4 3-4"/></svg><span></span><kbd>⇧</kbd><i></i></button>
+<button id="cut"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#b7fbff" d="m7 14 11-12h5l-1 5L10 17z"/><path stroke="#60acc7" d="M9 16 21 4"/><path fill="#ffbf62" d="m4 11 9 9-2 2-9-9z"/><path stroke="#ffeab2" stroke-width="3" d="m7 17-5 5"/></svg><span></span><kbd>J</kbd></button>
+</div>
+</div>
+<noscript>请开启 JavaScript 骑猫出发。</noscript>
+</main>
+<script src="passland.js"></script><script src="rider.js"></script><script src="sentinels.js"></script><script src="frost.js"></script>
+</body>
+</html>

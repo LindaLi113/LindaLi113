@@ -91,12 +91,14 @@ body>div{max-width:544px;padding:12px 14px 18px}main{display:flex;flex-direction
 }
 @media(max-width:375px){.keys{gap:9px}#actions button{font-size:12px}#dpad{grid-template-columns:repeat(3,41px)}.portrait{padding:4px;gap:4px}.portrait strong{font-size:14px}.portrait span{font-size:11px}.links{gap:8px}header,.tools button{font-size:12px}.tools{gap:4px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#ride{color:var(--gold);border-bottom:1px dotted #95775a}
+@media(max-width:390px){header{flex-wrap:wrap;gap:6px}.links{gap:8px}.tools button{padding:4px 7px}}
 </style>
 </head>
 <body>
 <div>
 <header>
-<div class="links"><a id="back" href="index.html">← 回酒馆</a></div>
+<div class="links"><a id="back" href="index.html">← 回酒馆</a><a id="ride" href="pass.html">骑猫出战</a></div>
 <div class="tools"><button id="sound" aria-pressed="false">♪ 音效</button><button id="lang">EN</button></div>
 </header>
 <div class="heading">
@@ -295,7 +297,7 @@ function forge(){
 function refresh(){
  forge();
  const wording={
-  steelName:L('钢心','Steel heart'),charge:power()+' / 6',return:L('← 回酒馆','← Tavern'),
+  ride:L('骑猫出战','Ride out'),steelName:L('钢心','Steel heart'),charge:power()+' / 6',return:L('← 回酒馆','← Tavern'),
   name:L('雪径双星','Twin Stars'),subtitle:L('TWIN STARS','雪 径 双 星'),
   back:L('← 回酒馆','← Tavern'),lang:L('EN','中文'),
   sound:sound?L('♪ 已开启','♪ Sound on'):L('♩ 音效关','♩ Sound off'),

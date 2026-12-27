@@ -519,7 +519,12 @@ const back=Object.keys(dest).find(k=>dest[k]===document.referrer.split('/').pop(
 if(back){player.x=zones[back][4];player.y=zones[back][5]+35;talk='return'}
 // The cat changes seats when the floor is quiet. Its hit area travels with it.
 const seats=[{x:1280,y:848},{x:251,y:917},{x:768,y:942}],catSpot=actors.silver;
-let seat=0,mounted=false,fog=null,nap=5.8;
+const rideHome = new URLSearchParams(location.search).get('ride')==='silver';
+let seat=0,mounted=rideHome,fog=null,nap=5.8;
+if(rideHome){
+ player.x=1360;player.y=563;talk='home';
+ history.replaceState(null,'',location.pathname);
+}
 function title(k){
  return {knight:tr('Antares · 猫剑士','Antares · Cat Knight'),white:tr('白猫','White cat'),silver:tr('银渐层','Silver cat'),mars:'Mars',desk:tr('星夜邮局','Night Post'),tree:tr('圣诞树','Fir tree'),door:tr('雪径双星','Twin Stars'),bar:tr('雪铃夜班','Snowbell'),knot:tr('中国结','Red knot'),sky:tr('心宿二','Antares')}[k]
 }
@@ -563,6 +568,8 @@ function say(which){
  case 'dream':actor='white';line=tr('猜对了。上星期我在树上钓到一条鱼。','Exactly. Last week I caught a fish in a tree.');ask('请你喝一杯','A drink for you','bar');break;
  case 'eyes':actor='white';line=tr('我的明信片冻在玻璃上了。帮我擦开一小块？','My postcard froze to the window. Could you clear a patch for me?');ask('擦开明信片','Clear the frost','vision');break;
  case 'white2':actor='white';line=tr('看见外面的两排脚印了吗？我来回走了一次。这样回家的时候，就好像有人来接我。','Two sets of tracks outside. I walked out and back. Now it looks like someone came to meet me.');ask('今晚一起走','Walk with us','door');ask('想喝什么？','Thirsty?','bar');break;
+ case 'home':
+ actor='silver';line=read('paid')==='yes'?tr('鱼干我收了。你肩上还落着一小片极光。','Fare paid. There’s still a scrap of aurora on your shoulder.'):tr('先别下来。爪子底下的雪还没化。','Stay up there. I still have snow between my toes.');break;
  case 'ride':actor='silver';line=tr('手扶稳。踩到尾巴就自己走。','Hold on. Step on my tail and you walk.');break;
  case 'rest':actor='silver';line=tr('车费一条鱼。挂账吧。','One fish for the ride. I’ll put it on your tab.');break;
  case 'drift':actor='silver';line=tr('谁说我挪了？我一直坐在这儿。','Moved? I’ve been here the whole time.');break;
@@ -587,7 +594,10 @@ function say(which){
  case 'self':line=miles>=640?tr('听。走过的雪夜，都在剑里响。','Listen. Every winter I crossed still rings in the steel.'):miles>=320?tr('第一道光，是我回头去捡剑的那一晚。','The first mark lit up the night I went back for my sword.'):tr('天亮前我来过这里。那时，剑还拔不出鞘。','I stood here before dawn. Back then I could barely draw this sword.');break;
  }
  who=actor;
- if(mounted)ask('下地','Dismount','off');
+ if(mounted){
+  if(which==='ride'||which==='home')ask('推门去雪径','Ride into snow','door');
+  ask('下地','Dismount','off')
+ }
  else if(actor==='silver'){
   ask('捎我一程','Give me a lift','lift');
   if(which!=='drift')ask('挪个窝','Change seats','mist')
@@ -731,7 +741,7 @@ function arrive(){
   if(id==='knot')burst=9;
   [784,1047,1319].forEach((f,i)=>chime(f,.8,.025,i*.12));say(id);return
  }
- scene=id;paused=true;travel=0;held.clear();bookmark=id==='vision'?'field.html#vision':dest[id];
+ scene=id;paused=true;travel=0;held.clear();bookmark=id==='vision'?'field.html#vision':id==='door'&&mounted?'pass.html':dest[id];
  $('shade').textContent=id==='vision'?tr('结霜的明信片','Frosted postcard'):title(id);
  chime(id==='door'?220:659);chime(id==='door'?330:988,.8,.035,.12);
  const span=motion.matches?0:id==='door'?610:160;
