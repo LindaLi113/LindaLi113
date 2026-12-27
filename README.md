@@ -1,4 +1,4 @@
-<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="./docs/art/wisp.gif" alt="雪铃酒馆。剑刃泛着蓝光，黑猫捧杯，白猫舔鼻子，银渐层散成一缕烟，换了把椅子。点击走进酒馆。"></a>
+<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/wisp.gif" alt="雪铃酒馆。剑刃泛着蓝光，黑猫捧杯，白猫舔鼻子，银渐层散成一缕烟，换了把椅子。点击走进酒馆。"></a>
 
 <h2 align="center">Antares</h2>
 
