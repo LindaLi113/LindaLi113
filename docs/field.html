@@ -875,7 +875,7 @@ $('bars').insertAdjacentHTML('beforeend',words.map((word,i) =>
   '<span class="number" id="p'+i+'"></span><span class="draws" id="freq'+i+'"></span>').join(''));
 
 const tape=[], pitches=[523.25,659.25,392.0,293.66], inks=['#88e7a2','#86cffa','#e2dcd1','#d8a4fc'];
-let sound, timers=[], playing=[], playout=0;
+let sound, timers=[], playing=[], playout=null;
 const keys=Array.from({length:16},()=>{const i=document.createElement('i');$('tape').appendChild(i);return i});
 function punch(){
   keys.forEach((key,i)=>{
@@ -891,17 +891,19 @@ function rewind(){
   keys.forEach(k=>k.classList.remove('live'));
   $('hear').textContent='♪ Play';
   $('station').textContent='♪ Station jingle';
-  playout=0;
+  playout=null;
 }
 async function perform(seq,radio=false){
   const busy=playout;rewind();if(busy||!seq.length)return;
   const B=window.AudioContext||window.webkitAudioContext;
   if(!B){$(radio?'station':'hear').textContent='Audio unavailable';return}
+  const session={source:radio?'station':'hear'};
+  playout=session;
   try{
     sound=sound||new B();
+    $(session.source).textContent='■ Stop';
     if(sound.state==='suspended')await sound.resume();
-    playout=1;
-    $(radio?'station':'hear').textContent='■ Stop';
+    if(playout!==session)return;
     const start=sound.currentTime+.05;
     seq.forEach((note,i)=>{
       const t=start+.185*i;
@@ -917,7 +919,11 @@ async function perform(seq,radio=false){
       if(!radio)timers.push(setTimeout(()=>keys.forEach((k,j)=>k.classList.toggle('live',j===i)),50+185*i));
     });
     timers.push(setTimeout(rewind,250+seq.length*185));
-  }catch(e){rewind();$(radio?'station':'hear').textContent='Audio unavailable'}
+  }catch(e){
+    if(playout!==session)return;
+    rewind();
+    $(session.source).textContent='Audio unavailable';
+  }
 }
 $('hear').onclick=()=>perform(tape.slice());
 $('station').onclick=()=>perform([3,2,0,1,2,0,2,3,2,0,1,0],true);
@@ -1133,6 +1139,7 @@ function tune() {
   const frequency=+$('dial').value, distance=Math.abs(frequency-1013);
   const strength=Math.max(0,1-distance/135);
   const tuned=distance<=2;
+  if(!tuned && playout?.source==='station')rewind();
   $("station").hidden=!tuned;
   $('tuning').textContent=(frequency/10).toFixed(1)+' FM';
   $('dial').setAttribute('aria-valuetext',$('tuning').textContent);
