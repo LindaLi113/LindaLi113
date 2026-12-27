@@ -18,22 +18,26 @@
 </p>
 
 [Transformer attention](https://lindali113.github.io/LindaLi113/field.html#attention)　*Will the rain stop?*<br>
-“I’m *rain*. Can I see *stop*?”<br>
-“No. But it can see you.”
+**Me**　I’m *rain*. Can I see *stop*?<br>
+**GM**　No. But it can see you.
 
-I set the [LLM sampler](https://lindali113.github.io/LindaLi113/field.html#tokens)’s temperature to 0.1. The music box keeps playing C.<br>
-White Cat sings it wrong seven times. On the eighth, I sing it that way too.
+[LLM sampler](https://lindali113.github.io/LindaLi113/field.html#tokens)　*Temperature 0.1. The music box keeps playing C.*<br>
+**GM**　For the seventh time, White Cat sings the wrong note.<br>
+**Me**　On the eighth, I sing it that way too.
 
-[Multimodal LLMs](https://lindali113.github.io/LindaLi113/field.html#vision)　Two frosted postcards. One blue eye on each.<br>
-“Do I roll Perception?”<br>
-“You have sleeves.”
+[Multimodal LLMs](https://lindali113.github.io/LindaLi113/field.html#vision)　*Two frosted postcards. One blue eye on each.*<br>
+**Me**　Do I roll Perception?<br>
+**GM**　You have sleeves.
 
 <a href="https://lindali113.github.io/LindaLi113/field.html#gan"><img align="right" width="25%" src="https://lindali113.github.io/LindaLi113/art/duel.gif" alt="Watch a one-dimensional GAN train."></a>
 
 #### At the next table
 
-[GAN](https://lindali113.github.io/LindaLi113/field.html#gan)　One mints coins. The other learns to spot fakes.<br>
-I slip one in with the others. The innkeeper slips it back in my change.
+[GAN](https://lindali113.github.io/LindaLi113/field.html#gan)　*One mints coins. The other learns to spot fakes.*<br>
+**Me**　I slip one in with the others.<br>
+**GM**　The innkeeper takes it.<br>
+**Me**　It worked?<br>
+**GM**　Check your change.
 
 <br clear="right">
 
@@ -45,10 +49,22 @@ I slip one in with the others. The innkeeper slips it back in my change.
 <a href="https://lindali113.github.io/LindaLi113/twinstars.html"><img width="30%" src="https://lindali113.github.io/LindaLi113/art/orbcat.gif" alt="Twin Stars. Solve the puzzles in the snow."></a>
 </p>
 
-<p align="center"><a href="https://lindali113.github.io/LindaLi113/snowbell.html">Snowbell</a> &nbsp;·&nbsp; <a href="https://lindali113.github.io/LindaLi113/twinstars.html">Twin Stars</a></p>
+[Snowbell](https://lindali113.github.io/LindaLi113/snowbell.html)　*Three guests. White Cat sets out four cups.*<br>
+**Me**　Who else is coming?<br>
+**White Cat**　Nobody.
 
-<p align="center"><sub>After the fifth letter at the <a href="https://lindali113.github.io/LindaLi113/orrery.html">Night Post</a>, ask White Cat about the wrong note.</sub></p>
+[Twin Stars](https://lindali113.github.io/LindaLi113/twinstars.html)　*One star on each side of the tree.*<br>
+**Me**　Can I put one boot on each?<br>
+**GM**　How long did you say your legs were?
+
+**GM**　You’ve read all five letters at the [Night Post](https://lindali113.github.io/LindaLi113/orrery.html).<br>
+**Me**　I ask White Cat about that note.
 
 <a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/boardwalk.gif" alt="A robot dog chases White Cat’s red die down the boardwalk. Follow the dog back to the tavern."></a>
+
+<p align="center"><b>Me</b>　How much for a <a href="https://lindali113.github.io/LindaLi113/pass.html">ride to the pass</a>?<br>
+<b>Silver</b>　One fish each way.<br>
+<b>Me</b>　Do you take sardines?<br>
+<b>Silver</b>　Did you get the tin open?</p>
 
 <img width="100%" src="./docs/art/steel.svg" alt="A sword crosses the past year’s public contributions. A spark flies on each active day.">

@@ -91,6 +91,8 @@ h1,h2,p{margin:0}
 h1{font:700 clamp(34px,4.6vw,51px)/1.12 var(--serif);letter-spacing:-.035em;text-wrap:balance}
 em{color:#195a39}
 .lede{margin:10px 0 22px;color:#493626;max-width:76ch;font-size:clamp(15px,1.6vw,17px)}
+.lede b{color:#195a39}
+.lede span{display:block;margin-top:8px;font-size:.92em}
 .desk{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:clamp(20px,3vw,34px);align-items:center}
 .desk>div{min-width:0}
 .desk>div:first-child{
@@ -671,7 +673,10 @@ nav .leaf:nth-child(2):after{margin-left:8px}
 <section id="lab-tokens" aria-label="Next-token sampling">
   <div class="plate">LLMs &nbsp; / &nbsp; Next-token sampling</div>
   <h1>What comes <em>next?</em></h1>
-  <p class="lede">A language model scores possible next tokens. White Cat soldered the sampler to a music box. I held the wire. Draw 100 at low temperature, press Play, then turn the dial up and try again.</p>
+  <p class="lede"><b>White Cat</b>　I wired the sampler to a music box.<br>
+    <b>Me</b>　I helped.<br>
+    <b>White Cat</b>　You held the wire.
+    <span>Set the temperature to 0.1. Press Draw 100, then Play. Raise the temperature and try again.</span></p>
   <div class="desk">
     <div>
       <div class="cap">Next token · Last draw</div>
@@ -699,7 +704,7 @@ nav .leaf:nth-child(2):after{margin-left:8px}
   </div>
   <details>
     <summary>Look under the dice</summary>
-    <p>These are hand-picked scores for a four-word vocabulary. No language model produced them. The logits are <code>clear 2.4, blue 1.8, grey 1.2, dark 0.6</code>.</p>
+    <p>A language model scores possible next tokens. Here we use four hand-picked scores so you can follow every draw. The logits are <code>clear 2.4, blue 1.8, grey 1.2, dark 0.6</code>.</p>
     <p>The music box maps clear to C5, blue to E5, grey to G4 and dark to D4. Only the pitches change with the draws.</p>
     <p>Divide each logit by temperature T and apply softmax. For word i, <code>pᵢ = exp(lᵢ / T) / Σⱼ exp(lⱼ / T)</code>. The sampler draws a uniform random number between 0 and 1 and looks up the corresponding interval in the cumulative probabilities.</p>
   </details>
@@ -708,7 +713,9 @@ nav .leaf:nth-child(2):after{margin-left:8px}
 <section id="lab-attention" aria-label="Causal self-attention" hidden>
   <div class="plate">Inside a Transformer &nbsp; / &nbsp; Causal self-attention</div>
   <h1>Can “rain” see <em>“stop”?</em></h1>
-  <p class="lede">In a causal decoder, “rain” can’t see “stop” yet. Tap the “stop” row. How much attention does it pay to “rain”?</p>
+  <p class="lede"><b>Me</b>　I’d like to look one word ahead.<br>
+    <b>GM</b>　You get “Will”, “the” and yourself.
+    <span>Tap the “stop” row. How much attention does “stop” pay to “rain”?</span></p>
   <div class="desk">
     <div>
       <div class="cap">Query ↓ &nbsp; · &nbsp; Key →</div>
@@ -737,7 +744,9 @@ nav .leaf:nth-child(2):after{margin-left:8px}
 <section id="lab-vision" aria-label="Multimodal language models and visual evidence" hidden>
   <div class="plate">Multimodal LLMs &nbsp; / &nbsp; Visual Q&amp;A</div>
   <h1>Do the cat’s eyes <em>match?</em></h1>
-  <p class="lede">The innkeeper sent two postcards. Tap the frost to clear a patch of glass. What can you say for sure from the picture in front of you?</p>
+  <p class="lede"><b>GM</b>　The second postcard’s frosted over, too.<br>
+    <b>Me</b>　I have two sleeves.
+    <span>Tap the frost to clear a patch. What can you tell for sure? Try the other postcard.</span></p>
   <div class="desk">
     <div>
       <div class="row"><span class="cap" id="v-id">Postcard 01 / 02</span><button id="v-swap">Next card ↻</button></div>
@@ -798,7 +807,9 @@ nav .leaf:nth-child(2):after{margin-left:8px}
 <section id="lab-gan" aria-label="One-dimensional generative adversarial network" hidden>
   <div class="plate">Adversarial training &nbsp; / &nbsp; Generative adversarial networks</div>
   <h1>Can a generator <em>catch up?</em></h1>
-  <p class="lede">Here we train two rivals. A generator learns to imitate a distribution, while a discriminator learns to spot its fakes. Press Train and watch the orange curve chase the dashed one.</p>
+  <p class="lede"><b>Me</b>　My fake coins are getting better.<br>
+    <b>GM</b>　The innkeeper’s had just as much practice.
+    <span>Press Train. The generator (orange) tries to match the real distribution (dashed) as the discriminator learns to spot fakes.</span></p>
   <div class="desk">
     <div>
       <div class="legend"><span><i class="real"></i>Real data</span><span><i class="fake"></i>Generator</span><span><i class="disc"></i>Discriminator</span></div>
@@ -851,8 +862,8 @@ nav .leaf:nth-child(2):after{margin-left:8px}
 </section>
 </main>
 <div id="arcade" role="region" aria-label="Games for a snowy night">
-  <a href="snowbell.html"><img width="432" height="288" loading="lazy" decoding="async" fetchpriority="low" src="art/bellcat.gif" alt="The white cat in a red lucky hat"><span><strong>Snowbell</strong><small lang="zh-Hans">雪铃夜班 ↗</small>Three guests, three hot drinks. Ask about their day before you pour.</span></a>
-  <a href="twinstars.html"><img width="432" height="288" loading="lazy" decoding="async" fetchpriority="low" src="art/orbcat.gif" alt="A fluffy silver cat consulting a crystal ball"><span><strong>Twin Stars</strong><small lang="zh-Hans">雪径双星 ↗</small>I cut the thorns. Mars freezes the river. We both have to get home.</span></a>
+  <a href="snowbell.html"><img width="432" height="288" loading="lazy" decoding="async" fetchpriority="low" src="art/bellcat.gif" alt="The white cat in a red lucky hat"><span><strong>Snowbell</strong><small lang="zh-Hans">雪铃夜班 ↗</small><b>White Cat</b>　I’d like the moon.<br><b>Me</b>　In a cup?<br><b>White Cat</b>　To go.</span></a>
+  <a href="twinstars.html"><img width="432" height="288" loading="lazy" decoding="async" fetchpriority="low" src="art/orbcat.gif" alt="A fluffy silver cat consulting a crystal ball"><span><strong>Twin Stars</strong><small lang="zh-Hans">雪径双星 ↗</small><b>Me</b>　I jump the river.<br><b>Mars</b>　I freeze it.<br><b>Me</b>　I walk.</span></a>
 </div>
 <footer><span><a href="index.html">← Tavern</a>　·　<a href="orrery.html">Night Post ↗</a></span><span>Try tapping a cat’s nose.</span></footer>
 </div>
