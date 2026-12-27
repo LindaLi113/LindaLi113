@@ -98,7 +98,7 @@ footer{font:13px/1.5 var(--mono);color:#9fbac8;padding:18px 0 12px;gap:12px}
 <div class="wrap">
 <header class="head">
   <div class="brand"><canvas id="bell" width="32" height="32" aria-hidden="true"></canvas><div><h1>SNOWBELL</h1><span id="sub">NIGHT SHIFT</span></div></div>
-  <div class="tools"><a href="field.html" id="home">Field Guide</a><button id="sound" aria-pressed="false"></button><button id="lang"></button></div>
+  <div class="tools"><a href="orrery.html" id="home">Night Post</a><button id="sound" aria-pressed="false"></button><button id="lang"></button></div>
 </header>
 <main id="cabinet">
   <div class="stage"><canvas id="bar" width="360" height="111" role="img"></canvas></div>
@@ -158,9 +158,9 @@ const encore=[
   clue:['松针露，顶上放一朵云。我在法师的口袋里找到了昨晚那颗铃铛。','Pine dew with a cloud. I found last night’s bell in the mage’s pocket.'],
   win:['就是这味儿！轮到我守店，你们今晚出去看雪吧。','That’s it! I’ll mind the shop tonight. Go out and see the snow.'],
   want:[1,5]},
- {order:['嘘，听说剑士和法师要出去约会。我要把星星和月亮都喝掉，外面一黑，就没人看得见他们了。','The knight and the mage are going on a date. I’ll drink the moon and stars so they have a little privacy.'],
+ {order:['嘘，剑士和法师在雪地里埋了个机关。把星星和月亮都装进杯子里，天一黑，它就会亮。','The knight and the mage buried a device in the snow. Put the stars and moon in my cup. It only lights up in the dark.'],
   clue:['星茶，加月牙冻。占星师偶尔也要保守秘密。','Star tea with moon jelly. A seer knows how to keep a secret.'],
-  win:['好了，天够黑了。白猫，别拿手电筒跟着他们！','Nice and dark. White, put that flashlight away!'],
+  win:['亮了！……白猫，先把你的手电筒关了。','There it is! …White, turn off your flashlight first.'],
   want:[2,3]},
  {order:['今晚许愿，想把第一场雪留到明年。要一杯像雪一样白的，里面藏个会响的小东西。','I’m saving the first snowfall for next year. Something snow-white, with a little jingle hidden inside.'],
   clue:['雪乳配铃铛糖。把杯子拿近些，仔细听。','Snow milk with a bell drop. Hold the cup close and listen.'],
@@ -193,7 +193,7 @@ function sync(){
  document.title=tr('雪铃夜班','Snowbell · Night Shift');
  $('lang').textContent=tr('EN','中文');$('lang').lang=zh?'en':'zh-CN';
  $('sub').textContent=(second?tr('雪 铃 夜 班 · Ⅱ','NIGHT SHIFT II'):tr('雪 铃 夜 班','NIGHT SHIFT'));
- $('home').textContent=tr('手记 ↗','Field Guide ↗');$('back').textContent=tr('← 回酒馆','← Tavern');
+ $('home').textContent=tr('星夜邮局 ↗','Night Post ↗');$('back').textContent=tr('← 回酒馆','← Tavern');
  $('sound').textContent='♫ '+(sound?tr('音效开','Sound on'):tr('音效关','Sound off'));
  $('sound').setAttribute('aria-pressed',String(sound));
  $('guest').textContent=ended?[tr('惊喜特调','Wild card'),tr('错过末班车','Last tram'),tr('错过末班车','Last tram'),tr('并肩回家','Side by side')][wins]:tr(...o.name);
@@ -582,7 +582,7 @@ function waitForSnow(){
   if(document.hidden || reduced.matches)return;
   idleTimer=setTimeout(()=>{
     if(document.hidden||reduced.matches)return;
-    if(!visitors.hasAttribute('src'))visitors.src='art/bellwalk.gif';
+    if(!visitors.hasAttribute('src'))visitors.src='art/trailwalk.gif';
     visitors.hidden=false;
   },8000);
 }
