@@ -1160,7 +1160,6 @@ function tune() {
   if(tuned) win('scout');
 }
 $('dial').oninput=tune;
-tune();
 function renderFish() {
   fish.forEach((lit,i)=>$('fish-'+i).setAttribute('aria-pressed',String(lit)));
   const count=fish.filter(Boolean).length;
@@ -1172,8 +1171,35 @@ for(let i=0;i<5;i++) $('fish-'+i).onclick = () => {
   fish=fish.map((lit,j)=> Math.abs(i-j)<=1 ? !lit : lit);
   renderFish();
 };
-$('again').onclick = () => { fish=[false,true,false,true,false]; renderFish(); };
-$('again').onclick();
+const guideKey='snowbell.guide.v1';
+const initialFish=[false,true,false,true,false];
+$('again').onclick = () => { fish=initialFish.slice(); renderFish(); };
+function saveGuide() {
+  try {
+    const state={dial:Number($('dial').value),fish,solved:[...solved],night};
+    sessionStorage.setItem(guideKey,JSON.stringify(state));
+  } catch {}
+}
+function restoreGuide() {
+  fish=initialFish.slice();
+  try {
+    const s=JSON.parse(sessionStorage.getItem(guideKey));
+    const dial=$('dial');
+    if(s && Number.isInteger(s.dial) && s.dial>=Number(dial.min) && s.dial<=Number(dial.max)
+      && Array.isArray(s.fish) && s.fish.length===5 && s.fish.every(v=>typeof v==='boolean')
+      && Array.isArray(s.solved) && s.solved.every(id=>companions.includes(id))) {
+      dial.value=s.dial;
+      fish=s.fish;
+      s.solved.forEach(win);
+      if(solved.size===2 && typeof s.night==='boolean' && s.night!==night) $('light-switch').click();
+    }
+  } catch {}
+  tune();renderFish();
+}
+window.addEventListener('pagehide',saveGuide);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGuide()});
+window.addEventListener('pageshow',e=>{if(e.persisted)restoreGuide()});
+restoreGuide();
 function chooseLab() {
   rewind();
   const target = location.hash.slice(1);

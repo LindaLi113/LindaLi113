@@ -567,7 +567,20 @@ function say(which){
  switch(which){
  case 'hello':
  line=tr('茶还烫。去树旁转转星盘，看看有没有我的信。','Tea’s still too hot. Spin the dial by the tree and check my mail.');break;
- case 'return':line=tr('回来啦。靴子上的雪在门边蹭一蹭。','Back at the inn. A little snow on my boots.');break;
+ case 'return':{
+  if(back==='bar'){
+   let shift;
+   try{shift=JSON.parse(read('shift.v1'))}catch{}
+   if(shift?.ended){
+    line=tr('三位客人，四只空杯子。白猫低头洗起了脸。','Three guests. Four empty cups. White Cat starts washing a paw.');
+   }else if(shift?.outcome===''&&[0,1,2].includes(shift.recipe?.[0])){
+    actor='white';
+    line=tr('我就闻了一下。那一口是它自己蒸发的。','I only sniffed it. That sip evaporated all by itself.');
+    ask('接着调','Finish the drink','bar');
+   }else line=tr('我把围裙挂回去。口袋里响了一声。','I hang up my apron. Something in the pocket goes ding.');
+  }else line=tr('回来啦。靴子上的雪在门边蹭一蹭。','Back at the inn. A little snow on my boots.');
+  break;
+ }
  case 'white':
  actor='white';line=tr('我把左眼借给森林，右眼借给湖。你猜我闭上眼睛的时候，它们去哪儿了？','I lent one eye to the forest and the other to the lake. Where do they go when I blink?');
  ask('进了你的梦里','Into your dreams','dream');ask('让我看看你的眼睛','Let me look','eyes');break;

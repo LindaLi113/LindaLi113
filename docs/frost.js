@@ -76,19 +76,33 @@ function spawn(kind,x,y){
  const hp=[3,7,23][kind];
  return {x,y,home:x,kind,hp,max:hp,awake:false,dir:-1,act:'approach',timer:0,wind:0,beat:0,hurt:0,dead:0,v:0,delay:.34}
 }
-function start(retry=false){
+// A checkpoint is a safe stretch of the road, never a frame in the middle of a fight.
+const rideKey='ride.v1';
+function checkpoint(){
+ write(rideKey,JSON.stringify({lit,guarded,fish:snacks.map(f=>f.got),finished:mode==='won'}));
+}
+function savedRide(){
+ try{
+  const s=JSON.parse(read(rideKey));
+  if(s&&[0,1,2,3].includes(s.lit)&&Number.isSafeInteger(s.guarded)&&s.guarded>=0
+    &&Array.isArray(s.fish)&&s.fish.length===3&&s.fish.every(v=>typeof v==='boolean')
+    &&(s.finished===false||s.finished===true&&s.lit===3))return s;
+ }catch{}
+ return null;
+}
+function start(retry=false,saved=null){
  if(!retry){
-   lit=guarded=0;hearts=5;
-   snacks=[[647,282],[1190,201],[1706,275]].map(([x,y])=>({x,y,got:false}));
-   write('paid','no')
+   lit=saved?.lit??0;guarded=saved?.guarded??0;hearts=5+lit;
+   snacks=[[647,282],[1190,201],[1706,275]].map(([x,y],i)=>({x,y,got:saved?.fish[i]??false}));
+   write('paid',snacks.some(f=>f.got)?'yes':'no')
  }
  clock=stop=shake=postFlash=launch=0;tram=-1;
- hero={x:[136,675,1260][lit],y:246,hp:hearts,dir:1,speed:0,pace:0,hurt:0,dash:0,cd:0,block:false,drawn:0,sword:0,window:0,combo:0,hit:new Set(),shine:0};
+ hero={x:[136,675,1260,1620][lit],y:246,hp:hearts,dir:1,speed:0,pace:0,hurt:0,dash:0,cd:0,block:false,drawn:0,sword:0,window:0,combo:0,hit:new Set(),shine:0};
  cam=clamp(hero.x-216,0,1296);
  shots=[];shards=[];ghosts=[];tracks=[];motes=[];
- foes=[[spawn(0,418,244)],[spawn(1,953,253),spawn(0,1050,206)],[spawn(2,1564,239)]][lit];
- say(...(retry?[silver,'刚才那下不算。踩的地方太滑。','That one didn’t count. Slippery patch.']:freshLine),5);
- hud();cover('play')
+ foes=[[spawn(0,418,244)],[spawn(1,953,253),spawn(0,1050,206)],[spawn(2,1564,239)],[]][lit];
+ say(...(retry?[silver,'刚才那下不算。踩的地方太滑。','That one didn’t count. Slippery patch.']:hints()),5);
+ hud();cover(saved?.finished?'won':'play');checkpoint()
 }
 function pop(x,y,c,n=12,spread=92,gravity=164){
  for(let i=0;i<(quiet.matches?min(n,5):n);i++){
@@ -109,7 +123,7 @@ function hurt(from,canGuard=true){
  if(h.hurt>0||h.dash>0)return;
  if(canGuard&&h.block){
   const perfect=parry>0;
-  h.dir=sgn(from.x-h.x);guarded++;h.shine=.24;
+  h.dir=sgn(from.x-h.x);guarded++;checkpoint();h.shine=.24;
   pop(h.x+h.dir*37,h.y-42,'#afffff',22);ring(988,1479);
   h.x=clamp(h.x-h.dir*(perfect?2:11),48,1820);
   if(from.kind!==undefined){from.act='stun';from.timer=perfect?1.25:.72}
@@ -122,7 +136,7 @@ function hurt(from,canGuard=true){
  say(silver,canGuard?'听见齿轮咬合就挡，别硬吃。':'红圈里要落冰了，快走！',canGuard?'Guard when the gears click.':'Ice is falling. Get out of the ring!',2)
 }
 function winPost(){
- lit++;hearts++;hero.hp=hearts;hero.shine=.54;postFlash=1.2;
+ lit++;hearts++;checkpoint();hero.hp=hearts;hero.shine=.54;postFlash=1.2;
  shots=[];shards=[];aim=null;tracking=false;ring(493,659,831,987);
  pop(posts[lit-1],136,'#ffdf89',40,88,70);hud();
  say(...[[silver,'亮了。剑柄也热起来了。下一盏，往右。','One light. The hilt is warm. Next one’s east.'],[knight,'听见了。是末班车的汽笛。往右走。','That was the last tram’s whistle. Keep riding east.'],[silver,'最后一盏。往右，去那道铜拱门。','All three. Ride right to the brass arch.']][lit-1],4);
@@ -205,7 +219,7 @@ function ride(dt){
   }
  }
  for(const f of snacks)if(!f.got&&abs(h.x-f.x)<33&&abs(h.y-f.y)<30){
-  f.got=true;write('paid','yes');h.hp=min(hearts,h.hp+1);
+  f.got=true;write('paid','yes');checkpoint();h.hp=min(hearts,h.hp+1);
   pop(f.x,f.y-10,'#ffd77d',20,48);ring(786,1180);hud();
   say(silver,...[['收了。尾巴可以借你当围巾。','Paid. You can borrow my tail as a scarf.'],['第二条。算往返。','Two fish. That covers the way back.'],['第三条我给白猫留着。你别说。','The third is for White. Keep it quiet.']][snacks.filter(v=>v.got).length-1],2.5)
  }
@@ -305,7 +319,7 @@ function tick(dt){
  }
  if(tram>=0){
   tram+=dt;
-  if(tram>(quiet.matches?.9:3.48)){cover('won');ring(784,1175)}
+  if(tram>(quiet.matches?.9:3.48)){cover('won');checkpoint();ring(784,1175)}
  }else ride(dt);
  if(mode!=='play')return;
  for(const e of foes){enemy(e,dt);if(mode!=='play')return}
@@ -562,5 +576,10 @@ function frame(now){
  while(debt>=1/120){if(mode==='play')tick(1/120);debt-=1/120}
  paint();requestAnimationFrame(frame)
 }
-start();labels();paint();requestAnimationFrame(frame);
+start(false,savedRide());labels();paint();requestAnimationFrame(frame);
+let departure;
+window.addEventListener('pagehide',()=>{departure=read(rideKey)});
+window.addEventListener('pageshow',e=>{
+ if(e.persisted&&read(rideKey)!==departure)start(false,savedRide());
+});
 })();

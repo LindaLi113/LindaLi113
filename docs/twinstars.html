@@ -208,7 +208,26 @@ function findRoute(start,goal,actors=[0,1]){
  return null;
 }
 function say(who,cn,en){notes=[who,cn,en];refresh()}
-function reset(l){
+const trailKey='snowbell.trail.v1';
+// Keep one digit per step. Replay through move() so Undo and the ice bridges survive a detour.
+function saveTrail(){
+ try{
+  const steps=historyList.map(h=>h.active*4+directions.indexOf(h.d)).join('');
+  sessionStorage.setItem(trailKey,JSON.stringify({level,active,steps}));
+ }catch{}
+}
+function resumeTrail(){
+ try{
+  const s=JSON.parse(sessionStorage.getItem(trailKey));
+  if(s&&Number.isInteger(s.level)&&boards[s.level]&&[0,1].includes(s.active)
+    &&typeof s.steps==='string'&&s.steps.length<=50000&&/^[0-7]*$/.test(s.steps))return reset(s.level,s);
+ }catch{}
+ reset(0);
+}
+window.addEventListener('pagehide',saveTrail);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveTrail()});
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeTrail()});
+function reset(l,saved){
  level=l;grid=boards[l].join('');targets=[];bits={};
  let count=0;
  for(let i=0;i<grid.length;i++){
@@ -217,7 +236,16 @@ function reset(l){
  }
  state=[grid.indexOf('A'),grid.indexOf('B'),0];
  active=l===1?1:0;historyList=[];won=false;walking=null;queued=[];selectedHint=-1;focusTile=-1;sparks=[];
- notes=[active,...opening[l]];background();refresh()
+ if(saved){
+  for(const digit of saved.steps){
+   const who=Number(digit)>>2,d=directions[digit%4],next=move(state,who,d);
+   if(!next||solved(state))return reset(0);
+   historyList.push({state,active:who,d});state=next;
+  }
+  active=saved.active;won=solved(state);
+ }
+ notes=won?[-1,...endings[l]]:historyList.length?[active,'脚印还在。','Our tracks are still here.']:[active,...opening[l]];
+ background();refresh()
 }
 function choose(w){
  if(won)return;
@@ -241,7 +269,7 @@ function walk(d){
  const n=move(state,active,d),p=state[active]+d;
  if(!n){queued=[];blocked(Math.abs(col(p)-col(state[active]))>1?-1:p);return}
  const c=tile(state,p),wasOpen=isOpen(state);
- historyList.push({state,active});walking={from:state[active],hero:active,at:performance.now()};state=n;
+ historyList.push({state,active,d});walking={from:state[active],hero:active,at:performance.now()};state=n;
  if(solved(state)){
   won=true;queued=[];winAt=performance.now();
   burst(grid.indexOf('T'),'#ffdc81',32);
@@ -302,7 +330,7 @@ function refresh(){
   back:L('← 回酒馆','← Tavern'),lang:L('EN','中文'),
   sound:sound?L('♪ 已开启','♪ Sound on'):L('♩ 音效关','♩ Sound off'),
   stage:L(...names[level]),chapter:L('雪径','TRAIL')+' 0'+(level+1)+' / 03',
-  count:historyList.length+L(' 步',' steps'),
+  count:historyList.length+L(' 步',historyList.length===1?' step':' steps'),
   objective:L('各站一颗星。'+(level?'有人守着金色灯盘或星星，栅门才会开。':'点头像换人，点雪地走过去。'), 'Stand on one star each. '+(level?'Hold the gold pad or a star to open the gate.':'Tap a portrait to switch and a path to walk.')),
   liName:'Antares',slash:L('挥剑斩红刺','Cut thorns'),bridge:L('踏水架冰桥','Freeze water'),
   tip:L('下一步提示','One hint'),undo:L('撤销','Undo'),reset:L('重走本关','Restart'),
@@ -756,12 +784,12 @@ window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  const k=e.key.length===1?e.key.toLowerCase():e.key;
  if(k==='z'){e.preventDefault();undo();return}
- if(won){if(k==='Enter'&&e.target.tagName!=='BUTTON')$('next').click();return}
- if(k===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();if(!e.repeat)choose(1-active);return}
+ if(won){if(k==='Enter'&&!e.repeat&&!e.target.closest('button,a'))$('next').click();return}
+ if(k===' '&&!e.target.closest('button,a')){e.preventDefault();if(!e.repeat)choose(1-active);return}
  if(k==='q'){e.preventDefault();if(!e.repeat)choose(1-active);return}
  if(Object.hasOwn(vectors,k)){e.preventDefault();if(!e.repeat||performance.now()-prevWalk>130){prevWalk=performance.now();step(vectors[k]);canvas.focus({preventScroll:true})}}
 });
-reset(0);render(performance.now());requestAnimationFrame(tick)
+resumeTrail();render(performance.now());requestAnimationFrame(tick)
 </script>
 </body>
 </html>

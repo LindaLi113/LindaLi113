@@ -66,6 +66,7 @@ canvas{image-rendering:pixelated;display:block}
 #serve:not(:disabled):hover{filter:brightness(1.12)}
 #serve:not(:disabled):active,.pick:not(:disabled):active,#talk:active{transform:translateY(2px)}
 #mix.ready .pick[aria-pressed=false]{opacity:.52}
+#post-link{display:none}
 footer{font:13px/1.5 var(--mono);color:#9fbac8;padding:18px 0 12px;gap:12px}
 #tip,#reply,#recipe{text-wrap:pretty}
 @media(max-width:920px){.mix{gap:14px;padding:14px 12px 18px}.pick{font-size:13px}.pick b{display:none}.shelf{gap:5px}.pick canvas{width:42px}.bubble{padding:12px 18px}.pick[aria-pressed="true"]::after{top:4px;right:5px;font-size:12px}.tools{gap:10px}}
@@ -87,7 +88,8 @@ footer{font:13px/1.5 var(--mono);color:#9fbac8;padding:18px 0 12px;gap:12px}
   #serve{min-height:48px;min-width:120px;font-size:15px}#recipe{font-size:13px}.rack h2{font-size:12px}
   .pick[aria-pressed=true]::after{top:0;right:3px;font-size:11px}
   .mix h2{margin-bottom:5px}.rack{margin-top:5px}.rack h2{margin:0}
-  footer{font-size:12px;padding:15px 2px}
+  footer{font-size:12px;padding:6px 2px;gap:6px;flex-wrap:wrap}
+  footer a,#post-link{display:flex;align-items:center;min-height:44px}
 }
 @media(max-width:375px){.pick{font-size:12px;padding:7px 2px}.pick canvas{width:25px}.ledger{gap:4px}#stars{letter-spacing:0}#lang{padding:0 4px}.plate{font-size:14px}.mix{padding:10px 7px 14px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -114,7 +116,7 @@ footer{font:13px/1.5 var(--mono);color:#9fbac8;padding:18px 0 12px;gap:12px}
     <div class="rack"><h2 id="blend"></h2><span id="recipe" aria-live="polite"></span><button type="button" id="serve"></button></div>
   </div>
 </main>
-<footer><a href="index.html" id="back"></a><a href="https://github.com/LindaLi113">Antares · GitHub ↗</a></footer>
+<footer><a href="index.html" id="back"></a><a id="post-link" href="orrery.html"></a><a href="https://github.com/LindaLi113">Antares · GitHub ↗</a></footer>
 </div>
 <script>
 'use strict';
@@ -187,13 +189,32 @@ function ending(){
  if(wins)return tr('最后一班缆车开走了。Mars 把法袍铺在长椅上，两只猫一左一右占了座。你们只好挤在一起等天亮。','The last tram slips away. Mars lays his cloak on the bench. The cats take both ends, leaving just enough room for the two of you in the middle.');
  return tr('三杯都没猜中。Mars 把营业牌翻了个面，写上「本店招牌，惊喜热饮」。两只猫决定明晚亲自掌勺。','Three surprises in a row. Mars flips the sign and writes “House Special — Mystery Brew.” The cats are taking over tomorrow.');
 }
+const shiftKey='snowbell.shift.v1';
+function saveShift(){
+ try{sessionStorage.setItem(shiftKey,JSON.stringify({turn,second,recipe,wins,outcome,clue,ended}))}catch{}
+}
+function restoreShift(){
+ try{
+  const s=JSON.parse(sessionStorage.getItem(shiftKey));
+  if(!s||![0,1,2].includes(s.turn)||![s.second,s.clue,s.ended].every(v=>typeof v==='boolean'))return;
+  const r=s.recipe;
+  if(!Array.isArray(r)||r.length!==2||![-1,0,1,2].includes(r[0])||![-1,3,4,5].includes(r[1]))return;
+  if(s.outcome!==''){
+   const want=(s.second?encore:say)[s.turn].want;
+   if(r.includes(-1)||s.outcome!==['miss','part','win'][r.filter((v,i)=>v===want[i]).length])return;
+  }
+  const prior=s.wins-Number(s.outcome==='win');
+  if(!Number.isInteger(s.wins)||prior<0||prior>s.turn||s.ended&&(s.turn!==2||!s.outcome))return;
+  ({turn,second,recipe,wins,outcome,clue,ended}=s);
+ }catch{}
+}
 function sync(){
  const o=order();
  document.documentElement.lang=zh?'zh-CN':'en';
  document.title=tr('雪铃夜班','Snowbell · Night Shift');
  $('lang').textContent=tr('EN','中文');$('lang').lang=zh?'en':'zh-CN';
  $('sub').textContent=(second?tr('雪 铃 夜 班 · Ⅱ','NIGHT SHIFT II'):tr('雪 铃 夜 班','NIGHT SHIFT'));
- $('home').textContent=tr('星夜邮局 ↗','Night Post ↗');$('back').textContent=tr('← 回酒馆','← Tavern');
+ $('post-link').textContent=$('home').textContent=tr('星夜邮局 ↗','Night Post ↗');$('back').textContent=tr('← 回酒馆','← Tavern');
  $('sound').textContent='♫ '+(sound?tr('音效开','Sound on'):tr('音效关','Sound off'));
  $('sound').setAttribute('aria-pressed',String(sound));
  $('guest').textContent=ended?[tr('惊喜特调','Wild card'),tr('错过末班车','Last tram'),tr('错过末班车','Last tram'),tr('并肩回家','Side by side')][wins]:tr(...o.name);
@@ -215,7 +236,7 @@ function sync(){
  $('recipe').textContent=ended?tr('今夜的星星 ','Stars tonight ')+wins+'/3':recipe.map(i=>i<0?'···':tag(i)).join(' + ');
  $('serve').disabled=!outcome&&recipe.includes(-1)&&!ended;
  $('serve').textContent=ended?tr('再值一班 ↻','Play again ↻'):outcome?(turn<2?tr('下一位 ▸','Next guest ▸'):tr('打烊 ▸','Close up ▸')):tr('上桌 ▸','Serve ▸');
- render();
+ render();saveShift();
 }
 function pick(i){
  if(outcome||ended)return;
@@ -563,7 +584,8 @@ for(let i=0;i<6;i++){
  button.setAttribute('aria-keyshortcuts',String(i+1));button.onclick=()=>pick(i);
  $('shelf'+F(i/3)).appendChild(button);icon(i,button.querySelector('canvas'))
 }
-icon(6,$('bell'));backdrop();sync();
+icon(6,$('bell'));backdrop();restoreShift();sync();
+window.addEventListener('pageshow',e=>{if(e.persisted){restoreShift();sync()}});
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 let last=0;
 function frame(now){
