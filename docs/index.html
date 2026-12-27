@@ -39,6 +39,11 @@ svg{display:block;width:21px;height:21px;fill:currentColor;flex:none}
 #at-door{justify-content:flex-end;padding-right:4px}#at-tree{justify-content:flex-start;padding-left:6px}
 #at-bar .tag{transform:translate(-37%,-82%)}#at-knot{padding-top:2%}
 #at-white .tag,#at-mars .tag,#at-silver .tag{border-color:var(--turquoise)}
+/* The floating speech bubbles sit above the sprites. Keep taps on them inside the same buttons. */
+#at-white::before,#at-mars::before,#at-silver::before{content:"";position:absolute;bottom:100%;min-width:24px;transform:translateX(-50%)}
+#at-white::before{left:62%;width:48%;height:13%}
+#at-mars::before{left:46%;width:46%;height:6%}
+#at-silver::before{left:53%;width:26%;height:29%}
 #shade{background:#0c1626;position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .28s;z-index:8;display:grid;place-items:center;letter-spacing:.2em;font-size:clamp(15px,2vw,23px);text-align:center;color:#ffe4a4}
 #shade.on{opacity:1;pointer-events:auto}
 #line{position:relative;min-height:94px;gap:15px;padding:11px 15px;background:linear-gradient(100deg,#203850,#182940 50%,#162436);border-top:2px solid #d3a761;box-shadow:inset 0 0 0 4px #0e1726,inset 0 0 0 5px #5d6c79}
@@ -54,7 +59,7 @@ svg{display:block;width:21px;height:21px;fill:currentColor;flex:none}
 footer{font-size:13px;line-height:1.4;color:#adbfcf;padding:11px 2px 0;gap:8px}footer a{color:#d8c397;white-space:nowrap}footer span button{color:#aad7e7}
 #shortcuts{display:none}
 dialog{border:2px solid #bc9564;color:#f8e1b2;padding:14px;background:#14283a;max-width:min(900px,94vw);box-shadow:0 0 0 4px #17202d,0 20px 90px #000b}
-dialog::backdrop{background:#030912c9}dialog img{width:100%;display:block}dialog p{margin:12px 0;color:var(--candle)}dialog .bar{gap:14px;flex-wrap:wrap}dialog strong{color:var(--turquoise)}
+dialog::backdrop{background:#030912c9}#memory{width:min(824px,94vw)}dialog img{width:100%;height:auto;display:block;image-rendering:pixelated}dialog p{margin:12px 0;color:var(--candle)}dialog .bar{gap:14px;flex-wrap:wrap}dialog strong{color:var(--turquoise)}
 @media(max-width:720px){
 body{align-items:flex-start}main{width:96%;min-width:0;margin:clamp(10px,calc((100svh - 635px) * .27),62px) auto 10px}header{margin:0 auto 7px;min-height:42px}
 .title{gap:5px}.title small{font-size:9px;letter-spacing:1.1px}.title svg{width:24px;height:24px}.title h1{font-size:19px}
@@ -101,7 +106,7 @@ footer{font-size:12px;padding-top:16px;flex-wrap:wrap}.target .tag{font-size:11p
 <footer><span id="keys"></span><a href="https://github.com/LindaLi113">Antares · GitHub ↗</a></footer>
 <noscript>请开启 JavaScript 进入酒馆。<a href="orrery.html">Night Post</a> · <a href="snowbell.html">Snowbell</a> · <a href="twinstars.html">Twin Stars</a></noscript>
 </main>
-<dialog id="memory" aria-labelledby="taken"><img id="photo" alt=""><p id="caption"></p><div class="bar"><strong id="taken"></strong><a class="pick" id="save" href="art/wisp.gif" download="snowbell.gif"></a><button class="pick" id="close"></button></div></dialog>
+<dialog id="memory" aria-labelledby="taken"><img id="photo" width="396" height="132" alt=""><p id="caption"></p><div class="bar"><strong id="taken"></strong><a class="pick" id="save" href="art/wisp.gif" download="snowbell.gif"></a><button class="pick" id="close"></button></div></dialog>
 <script>
 /* Small sprites for the winter inn. Frame time is in seconds. */
 window.drawParty=(()=>{
@@ -526,7 +531,7 @@ if(rideHome){
  history.replaceState(null,'',location.pathname);
 }
 function title(k){
- return {knight:tr('Antares · 猫剑士','Antares · Cat Knight'),white:tr('白猫','White Cat'),silver:tr('银渐层','Silver'),mars:'Mars',desk:tr('星夜邮局','Night Post'),tree:tr('圣诞树','Fir tree'),door:tr('雪径双星','Twin Stars'),bar:tr('雪铃夜班','Snowbell'),knot:tr('中国结','Red knot'),sky:tr('心宿二','Antares')}[k]
+ return {knight:tr('Antares · 猫剑士','Antares · Cat Knight'),white:tr('白猫','White Cat'),silver:tr('银渐层','Silver'),mars:'Mars',desk:tr('星夜邮局','Night Post'),tree:tr('圣诞树','Fir tree'),door:mounted?tr('骑猫出门','Night Ride'):tr('雪径双星','Twin Stars'),bar:tr('雪铃夜班','Snowbell'),knot:tr('中国结','Red knot'),sky:tr('心宿二','Antares')}[k]
 }
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 20 20"><path fill-rule="evenodd" d="'+path+'"/></svg>';
 for(const [id,[x,y,w,h]] of Object.entries(zones)){
@@ -645,9 +650,9 @@ function say(which){
  if(followFocus)(replies.firstElementChild||floor).focus({preventScroll:true})
 }
 function snap(){
- if(met.size!==3)return;say('photo');chime(988);$('photo').src='art/wisp.gif';$('taken').textContent='Snowbell Tavern';
+ if(met.size!==3)return;say('photo');chime(988);$('photo').src='art/wisp-lite.gif?v=45592ce';$('taken').textContent='Snowbell Tavern';
  $('photo').alt=tr('窗前的酒馆合照','A winter portrait at the bar');$('caption').textContent=$('speech').textContent;
- $('save').textContent=tr('保存动图','Save GIF');$('close').textContent=tr('收好','Close');$('memory').showModal()
+ $('save').textContent=tr('保存原图 · 4.8 MB','Save full GIF · 4.8 MB');$('close').textContent=tr('收好','Close');$('memory').showModal()
 }
 $('close').onclick=()=>$('memory').close();$('camera').onclick=()=>go('tree');
 $('lang').onclick=()=>{zh=!zh;write('lang',zh?'zh':'en');render()};
@@ -670,6 +675,7 @@ function placeCat(n){
  const side=n===1?1:-1;
  zones.silver=[x-189,y-239,358,245,x+side*(n===0?377:282),y+4];
  const button=$('at-silver');button.hidden=mounted;
+ document.querySelectorAll('[data-id="door"] span').forEach(s=>s.textContent=title('door'));
  Object.assign(button.style,{display:mounted?'none':'flex',left:(x-189)/15.36+'%',top:(y-239)/10.24+'%',width:358/15.36+'%',height:245/10.24+'%'});
  block.length=0;corners.length=0;
  for(const [id,p] of Object.entries(actors)){

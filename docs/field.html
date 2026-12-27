@@ -162,7 +162,7 @@ footer{padding:24px 0 28px;flex-wrap:wrap;font-size:12px}
 .grid button,.queries button{box-shadow:none;background:transparent;padding:4px 0;font:inherit;color:var(--soft);border-color:transparent;min-height:40px}
 .grid button[aria-pressed=true],.queries button[aria-pressed=true]{color:var(--apricot);background:#ffbc5312;border-color:var(--apricot)}
 .grid button:hover,.queries button:hover{border-color:var(--apricot)}
-.grid .cell{display:grid;place-items:center;min-height:42px}
+.grid .cell{display:grid;place-items:center;min-height:42px;cursor:pointer}
 .grid .off{color:#b1c398;background:repeating-linear-gradient(135deg,#273d31,#273d31 4px,#35513f 4px,#35513f 5px)}
 .grid .chosen{box-shadow:inset 0 0 0 1px var(--apricot)}
 .queries button{color:var(--wine)}
@@ -200,7 +200,7 @@ footer{padding:24px 0 28px;flex-wrap:wrap;font-size:12px}
   .lede{margin:12px 0 18px}
   .desk>div:first-child{padding:18px 14px}
   .bars{font-size:12px;gap:15px 8px}.bars+.legend{margin-top:19px}
-  .grid{font-size:11px;gap:3px;margin:10px 0}
+  .grid{font-size:13px;gap:3px;margin:10px 0}
   .grid .cell{min-height:36px}.grid button{min-height:36px}.plot{font-size:17px}
   .legend{gap:8px 12px}.actions button{padding-left:9px;padding-right:9px}
   h1{font-size:32px}.sentence{font-size:28px}
@@ -209,7 +209,7 @@ footer{padding:24px 0 28px;flex-wrap:wrap;font-size:12px}
 }
 @media(max-width:400px){
   nav a{font-size:13px}.bars{font-size:11px;gap:14px 5px}
-  .grid{font-size:10px}.cap{font-size:10px}.legend{font-size:11px}
+  .grid{font-size:clamp(11px,3.15vw,12.5px)}.cap{font-size:11px}.legend{font-size:11px}
   main{padding:5px}section{padding:23px 15px}
   .desk>div:first-child{padding:16px 11px}
   .grid .cell{min-height:33px}
@@ -708,17 +708,17 @@ nav .leaf:nth-child(2):after{margin-left:8px}
 <section id="lab-attention" aria-label="Causal self-attention" hidden>
   <div class="plate">Inside a Transformer &nbsp; / &nbsp; Causal self-attention</div>
   <h1>Can “rain” see <em>“stop”?</em></h1>
-  <p class="lede">A Transformer decoder can use earlier words to build context. Pick “rain”, then “stop”. Watch the striped mask move as the next word enters view.</p>
+  <p class="lede">In a causal decoder, “rain” can’t see “stop” yet. Tap the “stop” row. How much attention does it pay to “rain”?</p>
   <div class="desk">
     <div>
       <div class="cap">Query ↓ &nbsp; · &nbsp; Key →</div>
       <div class="grid" id="matrix" aria-label="Attention weights by query and key"></div>
-      <p class="hint">Each row sums to 100% before rounding. Brighter cells carry more weight.</p>
+      <p class="hint">Stripes hide future tokens. Brighter cells carry more weight. Each row totals 100% before rounding.</p>
     </div>
     <div>
       <div>
-        <div class="row"><label class="label" for="query">Query token</label><output for="query" id="active-key">stop</output></div>
-        <input type="range" id="query" min="0" max="4" step="1" value="3">
+        <div class="row"><label class="label" for="query">Query token</label><output for="query" id="active-key">rain</output></div>
+        <input type="range" id="query" min="0" max="4" step="1" value="2">
         <div class="queries" id="queries"></div>
       </div>
       <div class="terms" id="terms"></div>
@@ -851,10 +851,10 @@ nav .leaf:nth-child(2):after{margin-left:8px}
 </section>
 </main>
 <div id="arcade" role="region" aria-label="Games for a snowy night">
-  <a href="snowbell.html"><img width="432" height="288" src="art/bellcat.gif" alt="The white cat in a red lucky hat"><span><strong>Snowbell</strong><small lang="zh-Hans">雪铃夜班 ↗</small>Three guests, three hot drinks. Ask about their day before you pour.</span></a>
-  <a href="twinstars.html"><img width="432" height="288" src="art/orbcat.gif" alt="A fluffy silver cat consulting a crystal ball"><span><strong>Twin Stars</strong><small lang="zh-Hans">雪径双星 ↗</small>I cut the thorns. Mars freezes the river. We both have to get home.</span></a>
+  <a href="snowbell.html"><img width="432" height="288" loading="lazy" decoding="async" fetchpriority="low" src="art/bellcat.gif" alt="The white cat in a red lucky hat"><span><strong>Snowbell</strong><small lang="zh-Hans">雪铃夜班 ↗</small>Three guests, three hot drinks. Ask about their day before you pour.</span></a>
+  <a href="twinstars.html"><img width="432" height="288" loading="lazy" decoding="async" fetchpriority="low" src="art/orbcat.gif" alt="A fluffy silver cat consulting a crystal ball"><span><strong>Twin Stars</strong><small lang="zh-Hans">雪径双星 ↗</small>I cut the thorns. Mars freezes the river. We both have to get home.</span></a>
 </div>
-<footer><span><a href="index.html">← Tavern</a>　·　<a href="orrery.html">Night Post ↗</a></span><span>Two cats. Two side quests. Try tapping their noses.</span></footer>
+<footer><span><a href="index.html">← Tavern</a>　·　<a href="orrery.html">Night Post ↗</a></span><span>Try tapping a cat’s nose.</span></footer>
 </div>
 <script>
 'use strict';
@@ -1000,9 +1000,13 @@ function selectQuery(i) {
   $('attention-note').innerHTML = '<strong>“'+tokens[best]+'” gets '+pct(attn[i][best])+'</strong> of the weight for “'+tokens[i]+'”. '+
     (i===0?'Only the first token is visible.':i===4?'All five tokens are visible.':'Later tokens get zero weight.');
 }
-tokens.forEach((_,i) => { $('row'+i).onclick = $('token'+i).onclick = () => selectQuery(i); });
+tokens.forEach((_,i) => {
+  const select = () => selectQuery(i);
+  $('row'+i).onclick = $('token'+i).onclick = select;
+  tokens.forEach((_,j) => { $('cell'+i+j).onclick = select; });
+});
 $('query').oninput = () => selectQuery(+$('query').value);
-selectQuery(3);
+selectQuery(2);
 
 // Fixed quadrature makes forward training and timeline scrubbing reproducible.
 const sigma = .75, maxStep = 240;
@@ -1172,9 +1176,10 @@ $('again').onclick = () => { fish=[false,true,false,true,false]; renderFish(); }
 $('again').onclick();
 function chooseLab() {
   rewind();
-  const active = labs.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'tokens';
-  if(location.hash==='#arcade')pause();
-  if(active!=='gan') pause();
+  const target = location.hash.slice(1);
+  const current = labs.find(id => !$('lab-'+id).hidden);
+  const active = target==='arcade' ? current : labs.includes(target) ? target : 'tokens';
+  if(target!=='gan') pause();
   if(speaker) showCompanion(null);
   labs.forEach(id => { $('lab-'+id).hidden = id!==active; });
   document.querySelectorAll('nav a').forEach(link => {
