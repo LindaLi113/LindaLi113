@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-Hans"><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, noimageindex">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f1a">
+<title>Antares &amp; Mars · 雪铃酒馆</title>
+<style>
+:root{color-scheme:dark;--paper:#f1e5d2;--muted:#acc0cf;--line:#485365;--gold:#e9b77e;--peach:#ffaea1;--mono:'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;align-items:center;font:16px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 52% 36%,#172537,#0a101b 64%,#080f19);color:var(--paper)}
+a,button{color:inherit;text-decoration:none;font:inherit}button{cursor:pointer;border:0;background:none;padding:0}button:hover,a:hover{color:white}a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #82d8e8;outline-offset:4px}
+main{width:min(100% - 36px,930px);margin:18px auto}
+header,nav,.row,.strip,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{color:var(--muted);font-size:14px}nav{gap:18px}nav button{padding:5px}
+h1{font:normal clamp(27px,4.5vw,40px)/1.1 Georgia,STSong,SimSun,serif;letter-spacing:.03em;margin:18px 0 10px}
+.eyebrow{text-transform:uppercase;font:12px var(--mono);letter-spacing:.14em;color:var(--gold)}
+#note{font:normal 17px/1.65 Georgia,STSong,SimSun,serif;color:#cbd6dc;margin:0 0 15px}
+.lens{background:#08101e;position:relative;border:1px solid #6d6152;box-shadow:0 0 0 4px #0a111b,0 12px 45px #03081266}
+canvas{display:block;width:100%;height:clamp(315px,51svh,460px);touch-action:pan-y}
+#meta,#scale{position:absolute;font:12px/1.45 var(--mono);color:#c1d3dd;letter-spacing:.08em;pointer-events:none}
+#meta{left:15px;top:11px}#scale{right:15px;bottom:12px;text-align:right;color:var(--gold)}
+#toggle{border:1px solid #9d775b;padding:7px 14px;color:var(--gold);background:#3d2b264d;min-height:40px}
+#toggle:hover{background:#4f3737}
+.strip{padding:11px 15px;border-top:1px solid #383f4c;background:#111d2c;font:14px var(--mono)}
+#play{border:1px solid #576576;min-width:54px;padding:5px 8px;color:var(--paper)}#date{white-space:nowrap}
+input{accent-color:#ffc48c;margin:0;flex:1;width:50px;cursor:ew-resize;height:32px}
+.row{align-items:baseline;gap:12px;margin-top:16px}
+#letter{margin:0;flex:1;max-width:700px;font:18px/1.65 Georgia,STSong,SimSun,serif;text-wrap:pretty}
+#letter em{font-style:italic;color:var(--peach);white-space:nowrap}
+footer{margin-top:16px;border-top:1px solid #344052;padding-top:10px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+footer a{color:#c6dbe5;border-bottom:1px solid #697580}
+body.rose .lens{border-color:#80545c}body.rose #meta,body.rose #scale{color:#efbfba}body.rose #letter{font-size:19px}body.rose #toggle{color:#9fc4d3;border-color:#446480}
+@media(max-width:640px){
+main{width:calc(100% - 26px);margin:11px auto}.eyebrow{display:none}nav{gap:8px}header{font-size:13px}#toggle{font-size:13px;padding:6px 8px;min-height:36px}h1{margin-top:11px}#note{font-size:15px;line-height:1.52}
+canvas{height:clamp(265px,42svh,390px)}.strip{padding:8px;gap:9px;font-size:12px}#play{min-width:44px}#letter,body.rose #letter{font-size:16px}.row{display:block}#meta,#scale{font-size:11px}footer{gap:6px}#date{letter-spacing:-.5px}
+}
+@media(max-width:360px){main{width:calc(100% - 18px)}#toggle{font-size:12px;padding:6px}header{gap:3px}nav{gap:4px}}
+</style></head>
+<body>
+<main>
+<header><a href="index.html" id="home"></a><span class="eyebrow" id="plate"></span><nav><button id="toggle"></button><button id="lang"></button></nav></header>
+<h1 id="title">Antares &amp; Mars</h1>
+<p id="note"></p>
+<div class="lens">
+<div style="position:relative"><canvas id="sky" role="img"></canvas><div id="meta"></div><div id="scale"></div></div>
+<div class="strip"><button id="play"></button><input type="range" id="slider" min="0" max="98" value="88" step="1"><output id="date" for="slider"></output></div>
+</div>
+<div class="row"><p id="letter"></p></div>
+<footer><span id="method"></span><span id="credit"><a href="https://ssd.jpl.nasa.gov/api/horizons.api?format=json&amp;COMMAND=%27499%27&amp;OBJ_DATA=%27NO%27&amp;MAKE_EPHEM=%27YES%27&amp;EPHEM_TYPE=%27OBSERVER%27&amp;CENTER=%27500%40399%27&amp;START_TIME=%272016-03-01%27&amp;STOP_TIME=%272016-09-13%27&amp;STEP_SIZE=%272%20d%27&amp;QUANTITIES=%271%27&amp;CSV_FORMAT=%27YES%27&amp;ANG_FORMAT=%27DEG%27">JPL Horizons</a>　·　<a href="https://github.com/ofrohn/d3-celestial#data-files">D3-Celestial</a></span></footer>
+</main>
+<script>
+/* Polar surface, sampled in the rotating frame of the calyx. */
+window.drawRose=(()=>{
+ const {sin,cos,pow,PI,exp,min,max}=Math, tau=2*PI;
+ let plate,grains=[],seed=29041;
+ const rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+ function expose(){
+  plate=document.createElement('canvas');plate.width=plate.height=920;
+  const c=plate.getContext('2d',{willReadFrequently:true});c.translate(460,462);
+  let petals=[];
+  for(let i=-1;i<35;i++){
+    const shape=[], phase=.05*sin(i*4.14);
+    for(let row=0;row<=24;row++){
+      const r=.22+.78*row/24, ring=[];
+      for(let j=0;j<=48;j++){
+        const v=j/24-1,angle=(i+j/48)*tau/3.62;
+        const a=angle+.065*sin(angle*2)+phase-.62-.8*(1-r);
+        const fold=PI*.5*exp(-angle/(7.6*PI));
+        const x=1-.43*pow(v,4)+pow(r,6)*(.019*sin(a*12)+.025*sin(7*a)+.006*cos(23*a));
+        const y=1.9*r*r*pow(1.28*r-1,2)*sin(fold);
+        const rad=x*(r*sin(fold)+y*cos(fold));
+        const z=x*(r*cos(fold)-y*sin(fold))+.009*sin(8*a)*pow(r,5);
+        const u=rad*cos(a),w=rad*sin(a);
+        const px=360*(u+.02*z), py=369*(.93*w-.205*z);
+        ring.push([px,py]);
+        if(r>.57 && rnd()<.081)grains.push([px,py,rnd(),rnd(),rnd()]);
+      }
+      shape.push(ring)
+    }
+    petals.push({shape,i,d:i+sin((i+.5)*tau/3.62-.54)*1.9});
+  }
+  for(const {shape} of petals.sort((a,b)=>a.d-b.d)){
+    const arc=(r,back=false)=>{for(let j=0;j<=48;j++){let p=shape[r][back?48-j:j];c.lineTo(p[0],p[1])}};
+    c.beginPath();arc(24);arc(0,true);c.closePath();c.fillStyle='rgba(45,2,29,.76)';c.fill();
+    for(let r=0;r<24;r+=4){
+      let s=r/24;
+      c.beginPath();arc(r);arc(r+4,true);c.closePath();
+      c.fillStyle='rgba(215,7,44,'+(.14+.48*s*s)+')';c.fill()
+    }
+    c.globalCompositeOperation='lighter';
+    for(let r=0;r<=24;r++){
+      const k=r/24;c.beginPath();arc(r);
+      c.strokeStyle='rgba(255,78,87,'+(.06+.40*k*k)+')';c.lineWidth=r%4===0?1.3:.7;c.stroke();
+    }
+    c.beginPath();arc(24);c.strokeStyle='#ff2e3633';c.lineWidth=6;c.stroke();
+    c.strokeStyle='#ff8584';c.lineWidth=1.35;c.stroke();
+    c.translate(-3,-1);c.strokeStyle='#67cfe2b0';c.lineWidth=1.25;c.stroke();c.translate(3,1);
+    c.globalCompositeOperation='source-over'
+  }
+ }
+ return (ctx,w,h,t,focus)=>{
+  if(!plate)expose();
+  let f=max(0,min(1,focus)),s=min(w,h)/920,b=1-f;
+  ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-.05+.034*sin(t*.48));
+  ctx.scale(s,s);ctx.globalAlpha*=.97;
+  if(f>0){
+    ctx.save();ctx.globalAlpha*=f*f;ctx.drawImage(plate,-460,-460);ctx.restore();
+  }
+  ctx.globalCompositeOperation='lighter';
+  ctx.lineWidth=1.4;
+  const alpha=ctx.globalAlpha;
+  if(b>.01){
+    for(let i=0;i<38;i++){
+      let r=34+i*10+9*sin(t*.46+i*.12);
+      ctx.globalAlpha=alpha*.095*b*(1-i/40);ctx.strokeStyle=i%4?'#fc7476':'#7cddfa';
+      ctx.beginPath();ctx.ellipse(30*sin(i*.05+t*.26),0,r,r*.74,.54-.007*i,0,tau);ctx.stroke()
+    }
+  }
+  for(let j=0;j<grains.length;j++){
+    let [x,y,q,k,p]=grains[j];
+    let u=x*(1-b*.65)+b*840*(k-.5),v=(y+2)*(1-b*.65)+b*(700*(p-.5)+27*sin(q*t+5*k));
+    let a=.4+.6*sin(q*37+t*(k+.5)+u*.02);
+    let r=(.7+2.2*q)*(1+b*.53);ctx.fillStyle=j%5===0?'#84f8ff':'#ff4862';
+    ctx.globalAlpha=alpha*(.40+.27*a)*(1-f*.33);ctx.fillRect(u,v,r,r)
+  }
+  ctx.restore()
+ }
+})();
+
+</script>
+<script>
+// Observer 500@399, target 499. Astrometric ICRF RA, Dec in degrees, every 2 days at 00:00 UT.
+const route=[[235.87123,-18.3887],[236.66934,-18.57791],[237.44826,-18.76039],[238.20674,-18.93623],[238.94354,-19.1055],[239.65741,-19.26833],[240.3472,-19.42485],[241.01178,-19.57522],[241.64999,-19.71962],[242.26059,-19.85822],[242.84225,-19.99119],[243.3935,-20.11872],[243.91277,-20.24097],[244.39841,-20.35808],[244.84865,-20.4702],[245.26167,-20.57745],[245.63558,-20.67996],[245.96848,-20.77781],[246.25851,-20.87109],[246.50391,-20.95985],[246.70316,-21.04416],[246.85491,-21.12408],[246.95789,-21.19966],[247.01092,-21.27091],[247.01282,-21.33781],[246.9625,-21.40028],[246.85901,-21.4582],[246.70152,-21.51139],[246.48948,-21.55964],[246.22258,-21.60268],[245.90091,-21.64018],[245.52502,-21.67182],[245.09602,-21.69722],[244.61575,-21.71608],[244.08684,-21.72809],[243.51267,-21.73308],[242.8972,-21.73092],[242.24484,-21.7216],[241.56041,-21.70516],[240.84908,-21.68176],[240.11638,-21.65168],[239.36812,-21.6153],[238.61035,-21.57315],[237.84927,-21.52586],[237.09123,-21.47422],[236.34261,-21.41914],[235.60986,-21.36166],[234.89939,-21.30296],[234.21745,-21.24432],[233.56991,-21.18711],[232.96206,-21.13272],[232.39841,-21.08245],[231.88273,-21.03755],[231.41805,-20.99912],[231.0068,-20.96813],[230.65078,-20.94542],[230.35127,-20.9317],[230.10912,-20.92751],[229.9248,-20.93328],[229.79856,-20.94933],[229.73044,-20.97587],[229.72034,-21.01306],[229.76799,-21.06096],[229.87288,-21.11955],[230.03421,-21.18871],[230.25086,-21.26821],[230.52148,-21.35771],[230.84456,-21.45674],[231.21851,-21.56482],[231.6417,-21.68134],[232.11249,-21.80571],[232.62926,-21.93724],[233.19049,-22.07526],[233.79479,-22.21909],[234.44095,-22.36805],[235.12785,-22.52148],[235.85446,-22.67873],[236.61977,-22.83916],[237.42268,-23.00211],[238.26202,-23.1669],[239.13659,-23.33282],[240.04514,-23.49917],[240.98644,-23.6652],[241.95928,-23.8302],[242.96249,-23.99343],[243.99492,-24.15418],[245.05552,-24.31173],[246.14336,-24.46538],[247.25766,-24.61448],[248.39772,-24.75838],[249.56289,-24.89649],[250.7525,-25.0282],[251.96582,-25.15294],[253.20207,-25.27013],[254.46037,-25.3792],[255.73984,-25.47959],[257.03952,-25.57073],[258.35849,-25.6521],[259.69578,-25.72315]];
+// Bright star coordinates and V magnitudes, J2000, selected from Olaf Frohn's D3-Celestial stars.6.json.
+// https://github.com/ofrohn/d3-celestial/blob/master/data/stars.6.json
+const stars=[[225.2431,-8.5189,4.91],[226.0176,-25.282,3.25],[226.3299,-41.0672,5.13],[226.6567,-16.2568,5.19],[228.0554,-19.7917,4.54],[228.6555,-31.5191,4.91],[229.0168,-41.4912,5.15],[229.2517,-9.3829,2.61],[229.4577,-30.1487,4.35],[230.343,-40.6475,3.22],[230.4515,-36.2614,3.57],[230.789,-36.8585,4.54],[231.0495,-10.3223,4.92],[231.1875,-39.7103,5.36],[231.3342,-38.7336,4.6],[233.5446,-10.0645,4.61],[233.6105,-9.1834,5.16],[233.6555,-28.047,5.13],[233.7852,-41.1668,2.8],[233.8816,-14.7895,3.91],[234.256,-28.1351,3.6],[234.664,-29.7778,3.66],[234.7273,-19.3019,5.36],[234.9416,-34.4119,4.66],[235.0704,-23.8181,4.97],[235.4867,-19.6788,4.75],[235.6596,-37.4249,5.23],[235.6709,-34.7104,4.75],[237.7397,-33.6272,3.97],[237.7448,-25.7513,4.63],[238.3336,-20.167,5.04],[238.403,-25.3271,4.59],[238.4564,-16.7293,4.13],[238.4746,-24.5332,5.38],[239.2212,-29.2141,3.87],[239.2229,-33.9661,5.14],[239.5474,-14.2794,4.95],[239.713,-26.1141,2.89],[239.8761,-41.7444,4.99],[240.0305,-38.3967,3.42],[240.0834,-22.6217,2.29],[240.8359,-25.8652,4.96],[240.8508,-38.6025,4.9],[241.0901,-11.3736,4.16],[241.3593,-19.8055,2.56],[241.3606,-19.8019,4.9],[241.6481,-36.8023,4.22],[241.7018,-20.6692,3.93],[241.8514,-20.8688,4.31],[242.0316,-26.3267,5.35],[242.7586,-29.4162,5.09],[242.9989,-19.4607,4],[243,-10.0643,4.93],[243.0759,-27.9264,4.58],[243.4621,-11.8377,5.24],[244.5746,-28.614,4.8],[245.1591,-24.1693,4.55],[245.2972,-25.5928,2.9],[246.0054,-39.193,5.37],[246.0258,-20.0373,4.48],[246.3963,-23.4472,4.57],[246.756,-18.4563,4.22],[246.9311,-7.5979,5.24],[246.9508,-8.3717,4.62],[247.3519,-26.432,1.06],[247.552,-25.1152,4.79],[247.7849,-16.6127,4.29],[247.8456,-34.7044,4.24],[247.924,-41.8171,5.31],[248.0342,-21.4664,4.45],[248.9706,-28.216,2.82],[249.0936,-35.2553,4.18],[249.2897,-10.5671,2.54],[250.3933,-17.7422,4.91],[252.4585,-10.783,4.64],[252.5409,-34.2932,2.29],[252.8905,-41.2305,5.23],[252.9676,-38.0474,3],[253.0839,-38.0175,3.56],[253.6487,-6.154,5.23],[255.4693,-32.1435,5.03],[256.2056,-34.1229,4.83],[257.5945,-15.7249,2.43],[258.8374,-26.6028,4.33],[259.5028,-24.2869,5.14],[260.2069,-12.8469,4.32],[260.2516,-21.1129,4.39],[260.5024,-24.9995,3.27],[260.84,-28.1428,5.3],[261.5926,-24.1753,4.16],[261.6578,-5.0866,4.53],[261.8386,-29.867,4.28],[262.691,-37.2958,2.7],[262.854,-23.9626,4.78],[263.4022,-37.1038,1.62],[264.1368,-38.6353,4.26],[264.3967,-15.3986,3.54],[264.4613,-8.1188,4.58]];
+const $=id=>document.getElementById(id),cv=$('sky'),c=cv.getContext('2d'),slider=$('slider'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let zh=navigator.language.startsWith('zh');
+try{zh=(sessionStorage.getItem('snowbell.lang')||navigator.language).startsWith('zh')}catch{}
+const tr=(a,b)=>zh?a:b,star=[247.3519,-26.432],D=Math.PI/180,clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+let w,h,ratio,idx=88,amount=0,mode=location.hash==='#rose',playing=false,prev=0,stamp=-1;
+function resize(){
+ let rect=cv.getBoundingClientRect();w=rect.width;h=rect.height;ratio=Math.min(2,devicePixelRatio||1);
+ cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio);c.setTransform(ratio,0,0,ratio,0,0);
+}
+const toSky=([a,b])=>{
+ // Gnomonic projection, north up and east left.
+ const q=(a-244.5)*D,s=b*D,r=-22.8*D,k=Math.min(w/36,(h-85)/13)/D/(Math.sin(s)*Math.sin(r)+Math.cos(s)*Math.cos(r)*Math.cos(q));
+ return [w*.50-k*Math.cos(s)*Math.sin(q),h*.48-k*(Math.sin(s)*Math.cos(r)-Math.cos(s)*Math.sin(r)*Math.cos(q))]
+}
+function angle([a,b]){
+ return 2*Math.asin(Math.sqrt(Math.sin((b-star[1])*D/2)**2+Math.cos(star[1]*D)*Math.cos(b*D)*Math.sin((a-star[0])*D/2)**2))/D
+}
+function paint(x,y,r,fill){c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function glow(x,y,r,tint){
+ let g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,tint);g.addColorStop(1,'transparent');paint(x,y,r,g)
+}
+function label(s,x,y,clr){
+ c.font=(w<570?13:16)+'px Georgia,serif';c.fillStyle=clr;c.textAlign='center';c.lineWidth=4;c.strokeStyle='#0c1425';c.strokeText(s,x,y);c.fillText(s,x,y)
+}
+function draw(t){
+ const n=Math.round(idx);
+ c.fillStyle='#07101c';c.fillRect(0,0,w,h);glow(w*.39,h*.51,w*.64,mode?'#29152b':'#182e49');
+ c.save();c.globalAlpha=mode?.18:1;
+ for(const [a,b,m] of stars){
+  const [x,y]=toSky([a,b]);if(x<0||x>w||y<0||y>h||a===star[0])continue;
+  if(m<3.5)glow(x,y,7,'#7fb4ec66');
+  paint(x,y,Math.max(.55,(5.95-m)*.47),'#cedff6')
+ }
+ c.restore();
+ if(mode){
+  drawRose(c,w,h,t,amount/100);return
+ }
+ // Angular grid drawn from the same projection as the points.
+ c.lineWidth=.7;c.strokeStyle='#607f9e38';
+ for(let i=0;i<16;i++){
+  c.beginPath();for(let j=0;j<=60;j++){let [x,y]=toSky(i<8?[225+i*5,-57+j]:[215+j,0-(i-7)*5]);if(!j)c.moveTo(x,y);else c.lineTo(x,y)}c.stroke()
+ }
+ c.lineWidth=1.3;c.strokeStyle='#ffbf8c70';c.setLineDash([2,5]);c.beginPath();
+ route.forEach((pt,i)=>{const [x,y]=toSky(pt);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([]);
+ c.strokeStyle='#e7ae7e';c.lineWidth=1.45;c.beginPath();
+ for(let i=0;i<=n;i++){const [x,y]=toSky(route[i]);i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+ for(let i=0;i<=98;i+=7){const [x,y]=toSky(route[i]);paint(x,y,w<550?1.3:2,i<=n?'#ffe8bc':'#a79283')}
+ const [u,v]=toSky(star),[x,y]=toSky(route[n]);
+ glow(u,v,29+Math.cos(t)*2,'#ff412073');paint(u,v,4,'#ff7756');paint(u,v,2.4,'#fff6b8');
+ c.strokeStyle='#fa9c7955';c.lineWidth=1;c.beginPath();c.arc(u,v,9,0,7);c.stroke();
+ label(tr('Antares · 心宿二','Antares'),u,v+25,'#ffac92');
+ c.strokeStyle='#ffecb79c';c.setLineDash([2,3]);c.beginPath();c.moveTo(u,v);c.lineTo(x,y);c.stroke();c.setLineDash([]);
+ glow(x,y,17,'#ffc55999');paint(x,y,4,'#ffe2ad');
+ c.strokeStyle='#ffd293b0';c.beginPath();c.arc(x,y,8+Math.sin(t*2)*1.2,0,7);c.stroke();
+ label('Mars',x,y-15,'#ffe8c8');
+}
+function update(){
+ const n=Math.round(idx),f=Math.round(amount),day=new Date(Date.UTC(2016,2,1+2*n)).toISOString().slice(0,10);
+ $('date').textContent=mode?(f*.75).toFixed(1)+'°':day;
+ $('meta').textContent=mode?tr('舱单　/　玻璃碎片 × 1','CARGO   /   ONE GLASS SHARD'):'α Sco　·　J2000';
+ $('scale').textContent=mode?tr('透光面　/　朝向恒星','FACE TOWARD STELLAR LIGHT'):tr('角距 ','Separation ')+angle(route[n]).toFixed(2)+'°';
+ $('play').textContent=playing?tr('暂停','Pause'):mode?tr('转动','Turn'):tr('回放','Play');
+ slider.value=mode?f:n;
+ $('letter').innerHTML=mode?(f>=96?
+ tr('抵达后的第一个清晨，我用另一颗恒星的光，读出了整朵玫瑰。　<em>—— Antares</em>','On the first morning after landing, I read the whole rose by the light of another star.　<em>— Antares</em>'):
+ tr('Mars，你在货单上划掉了「玫瑰一枝」，改成「玻璃碎片，一片」。','Mars, you crossed out “one rose” on the manifest and wrote “one shard of glass.”')):
+ n<24?tr('三月。把同一扇窗留在底片上，隔两夜，曝光一次。','March. Keep the window in the same place. Expose the plate every other night.'):
+ n<61?tr('春末。两颗红色的光点还隔着一小段夜空，火星就折返了。','Late spring. A strip of night still separates the two red lights when Mars turns back.'):
+ n<84?tr('盛夏。把三月的底片叠上去，会看见他沿着另一条路回来了。','Midsummer. Lay the March plate over this one. He came back by a different road.'):
+ n<91?tr('八月。站在地球上，恰好能把这段路看成一次回头。','August. From Earth, the journey looks like a backward glance.'):
+ tr('九月。窗框里夹着一片很薄的玻璃。','September. A sliver of glass is tucked into the window frame.');
+}
+function sync(){
+ document.documentElement.lang=zh?'zh-Hans':'en';$('home').textContent=tr('← 回酒馆','← Tavern');
+ $('lang').textContent=zh?'EN':'中文';$('toggle').textContent=mode?tr('回到星图','Star chart'):tr('转动玻璃碎片 ↗','Turn the shard ↗');
+ $('title').textContent=mode?tr('全息玫瑰碎片','Fragments of a Holographic Rose'):'Antares & Mars';
+ $('plate').textContent=mode?'II　/　The letter':'I　/　The window';
+ $('note').textContent=mode?tr('给 Mars 的回信，借用了他那篇科幻作文的名字。慢慢转动碎片。','A letter to Mars, named for his science fiction story. Turn the glass into the light.'):
+ tr('我用天蝎座的心宿二给自己取了名字。拖动日期，看 Mars 在它附近走过的路。','I took my name from the heart of Scorpius. Slide through the dates to follow Mars past Antares.');
+ $('method').textContent=mode?tr('光学意象 · 粒子与曲面动画','An optical study in particles and surfaces'):
+ tr('地心视角 · 每两天 00:00 UT · 上北左东','Geocentric view · Every two days at 00:00 UT · North up, east left');
+ $('credit').hidden=mode;document.body.classList.toggle('rose',mode);
+ cv.setAttribute('aria-label',mode?tr('玻璃上的红色光点逐渐聚成玫瑰','Points of red light form a rose'):tr('2016 年火星在心宿二附近的视运动','Mars passing near Antares as seen from Earth in 2016'));
+ slider.setAttribute('aria-label',mode?tr('转动玻璃','Turn the glass'):tr('观测日期','Observation date'));
+ slider.max=mode?100:98;update();resize()
+}
+function tick(now){
+ requestAnimationFrame(tick);const dt=Math.min(.1,(now-prev)/1000);if(dt<.031)return;
+ prev=now;
+ if(playing){
+  if(mode){amount=clamp(amount+dt*17,0,100);if(amount===100)playing=false}
+  else{idx=clamp(idx+dt*7.1,0,98);if(idx===98)playing=false}
+  update()
+ }
+ if(reduce.matches&&stamp===-1&&!playing)return;
+ draw(reduce.matches?1:now/1000);stamp=-1
+}
+slider.oninput=()=>{playing=false;if(mode)amount=+slider.value;else idx=+slider.value;update();stamp=1};
+$('play').onclick=()=>{
+ if(!playing){if(mode&&amount>=99)amount=0;if(!mode&&idx>=88)idx=0}
+ playing=!playing;update();stamp=1
+};
+$('lang').onclick=()=>{zh=!zh;try{sessionStorage.setItem('snowbell.lang',zh?'zh':'en')}catch{}sync();stamp=1};
+$('toggle').onclick=()=>{location.hash=mode?'chart':'rose'};
+addEventListener('hashchange',()=>{mode=location.hash==='#rose';playing=mode&&!reduce.matches&&amount===0;sync();stamp=1});
+addEventListener('resize',()=>{resize();stamp=1});
+sync();playing=mode&&!reduce.matches;stamp=1;requestAnimationFrame(tick);
+</script></body></html>

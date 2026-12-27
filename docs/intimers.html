@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, noimageindex">
+<meta name="referrer" content="same-origin">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A fictional tavern illustrates why the best current choice may have less room to improve.">
+<meta name="robots" content="noindex, noarchive, nosnippet">
+<title>The Lantern Inn · Antares</title>
+<style>
+:root {
+  --pine:#143b2d;--deep:#0a221b;--mint:#acd9ad;--gold:#ffc765;
+  --cream:#fff0c9;--ink:#332519;--wood:#653d25;
+  --serif:Georgia,"Times New Roman",serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --grain:repeating-linear-gradient(1deg,#4d1a111f 0 2px,transparent 2px 7px,#ffc66a0c 7px 8px,transparent 8px 13px),
+    repeating-linear-gradient(179deg,transparent 0 6px,#491a1215 7px 8px,transparent 9px 15px);
+}
+* {box-sizing:border-box}
+body {margin:0;font:16px/1.43 system-ui,-apple-system,sans-serif;color:var(--cream);
+ background:radial-gradient(ellipse at 50% 8%,#28533f90,transparent 75%),
+    radial-gradient(#c0dcaa09 1px,transparent 1.1px) 0 0/5px 5px,#0c251e}
+main {width:min(1032px,94%);margin:auto;padding-bottom:26px}
+p,h1,h2,h3 {margin:0}
+h1,h2,h3 {font-family:var(--serif);font-weight:normal;line-height:1.1}
+a {color:inherit;text-decoration:none}
+a:hover {color:var(--gold)}
+button,a {-webkit-tap-highlight-color:transparent}
+button {cursor:pointer;font:inherit;color:inherit;border:none}
+button:focus-visible,a:focus-visible {outline:3px solid var(--gold);outline-offset:4px}
+[hidden] {display:none!important}
+header,nav,.brand,.section-top,.legend,.choice-head,.choices,.facts,.intro-state,.reset,.phrase {display:flex;align-items:center}
+header {justify-content:space-between;min-height:60px}
+nav {gap:24px;color:#d4e6c6;font:600 14px var(--mono)}
+.brand {gap:11px;font:bold 23px var(--serif)}
+.brand svg {width:29px;height:31px;fill:var(--gold)}
+.eyebrow,.legend,.category,.tag,.tiny {font:600 12px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.frame {position:relative;isolation:isolate;background:var(--grain),linear-gradient(#a67142,#74442b 25%,#905a33 75%,#6c3b24);
+  border-radius:9px;border:2px solid #2c1811;padding:10px;
+  box-shadow:inset 0 2px #dda25e,inset 0 -3px #4c2817,0 4px #29160e,0 13px 30px #03140cbc}
+.frame::before,.frame::after {content:"";position:absolute;z-index:3;left:4px;right:4px;height:5px;pointer-events:none;
+  background:radial-gradient(circle at 2px 2px,#f9cd79 1px,#5e351a 2px,transparent 3px),
+             radial-gradient(circle at calc(100% - 2px) 2px,#f9cd79 1px,#5e351a 2px,transparent 3px)}
+.frame::before {top:4px}
+.frame::after {bottom:4px}
+.hero {isolation:isolate;position:relative;min-height:192px;display:flex;align-items:center;
+  background:#0c281f;border:2px solid #291a14;border-bottom:0;overflow:hidden;border-radius:3px 3px 0 0}
+.hero canvas {display:block;position:absolute;right:0;bottom:0;height:100%;width:auto;image-rendering:pixelated;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 20%)}
+.hero::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c281f 37%,#0c281fd9 43%,#0c281f00 58%)}
+.intro {width:49%;padding:22px 0 22px 30px}
+.eyebrow {color:var(--gold);letter-spacing:.12em}
+h1 {font-size:clamp(39px,5.4vw,62px);letter-spacing:-.045em;margin:6px 0 8px}
+h1 i {color:#ffd783}
+.intro p {font-size:16px;max-width:420px;color:#e0ebd4;text-wrap:pretty}
+.sheet {background:radial-gradient(ellipse at 50% 45%,#fff2cc8a,transparent 80%),linear-gradient(90deg,#956a3626,transparent 4% 96%,#956a3626),
+    radial-gradient(#ac744019 .6px,transparent 1px) 0 0/5px 4px,#f9e5b1;
+  color:var(--ink);border:2px solid #332019;padding:16px clamp(16px,3vw,32px) 20px}
+.section-top {justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+h2 {font-weight:600;font-size:clamp(23px,2.6vw,29px);letter-spacing:-.029em;color:#253e28}
+.legend {gap:14px;flex-wrap:wrap;letter-spacing:.02em;text-transform:none;color:#59412b}
+.legend span {display:inline-flex;align-items:center;gap:6px}
+table {width:100%;table-layout:fixed;border-collapse:collapse;margin-top:9px}
+col.name {width:18%}
+th,td {text-align:center;padding:0}
+table th:first-child {text-align:left}
+.category {height:22px;letter-spacing:.07em;color:#6a4426}
+.category .hungry {color:#17523c}
+.category th:nth-child(3),tr:not(.category)>:nth-child(10) {border-left:1px dashed #ae804a}
+.portraits {height:35px}
+.portraits svg {display:block;width:30px;height:33px;margin:0 auto}
+.portraits th {font:normal 13px var(--mono);color:#735733}
+tbody tr {height:31px;border-top:1px solid #ceab70}
+tbody th {font-size:15px;vertical-align:middle}
+tbody tr:last-child {background:#e6b75c47;border-bottom:1px solid #c69751}
+tbody tr:last-child th {color:#75401d}
+.phrase {gap:9px}
+.phrase svg {width:26px;height:23px;flex:none}
+.mark {display:inline-block;width:13px;height:13px;vertical-align:middle;position:relative}
+.mark.hit,.mark.both,.mark.miss {border-radius:50%}
+.mark.hit {background:#246445;box-shadow:inset 0 1px #519465,0 1px #19422d}
+.mark.miss {width:8px;height:8px;background:#ac89588a}
+.mark.both {border:2px solid #246445;background:#fff0c9}
+.mark.both::after {position:absolute;content:"";inset:2px;border-radius:50%;background:#246445}
+.mark.new,.mark.sign {color:#a2341c}
+.mark.new::before,.mark.new::after {position:absolute;content:"";background:currentColor;left:0;right:0;top:5px;height:4px}
+.mark.new::after {transform:rotate(90deg)}
+.mark.sign {height:10px;width:10px;background:#925324;transform:rotate(45deg);box-shadow:inset 1px 1px #c08336}
+.play .mark.new,.play .mark.both {animation:pop .34s both;animation-delay:var(--delay)}
+@keyframes pop {from{opacity:.2;transform:scale(.3)}70%{transform:scale(1.27)}to{opacity:1;transform:scale(1)}}
+.instructions {font-size:14px;color:#5c422b;line-height:1.5;margin-top:10px;text-wrap:pretty}
+.instructions strong {color:#543017}
+.compare {background:linear-gradient(115deg,#1d4835,#103527);padding:18px clamp(16px,3vw,32px) 21px;
+  border:2px solid #241b13;border-top:4px solid #86502c;box-shadow:inset 0 1px #ffd07570,inset 0 8px 20px #0c25185c}
+.compare h2 {color:var(--cream);font-weight:normal}
+.intro-state {justify-content:space-between;gap:8px 15px;flex-wrap:wrap;margin-bottom:13px}
+#hint {font-size:14px;color:#c0dbbf}
+.reset {background:#ffdda1;color:#3e281c;padding:8px 14px;font:700 14px var(--mono);border-radius:4px;min-height:40px;box-shadow:0 3px #744224}
+.reset:hover {background:#ffefc5}
+.choices {gap:18px;align-items:stretch}
+.choice {flex:1;min-width:0;position:relative;border:1px solid #74906a;background:#0b2b21a6;border-radius:5px;
+  padding:13px 17px 15px;box-shadow:0 2px 0 #0c251c}
+.choice-head {justify-content:space-between;gap:6px;flex-wrap:wrap}
+h3 {font-size:24px;letter-spacing:-.02em;color:#ffe7a9}
+.tag {color:#cddfb9;font-size:12px;letter-spacing:.025em;text-transform:none}
+.facts {gap:8px;justify-content:space-between;margin:11px 0 13px}
+.metric {flex:1;min-width:0}
+.metric+.metric {border-left:1px solid #6084679c;padding-left:18px}
+.tiny {font-size:11px;color:var(--mint);letter-spacing:.08em}
+.value {font:600 24px/1.24 var(--mono);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.value small {font-size:13px;color:#c2d3b2;font-weight:400;letter-spacing:-.03em}
+.pick {width:100%;display:flex;justify-content:center;align-items:center;gap:12px;
+  color:#332214;font:700 15px var(--mono);padding:10px 4px;border:1px solid #322114;border-radius:4px;
+  background:var(--grain),linear-gradient(#ffdd89,#f7bd57);
+  min-height:44px;box-shadow:inset 0 2px #ffeeb0,inset 0 -2px #da8d38,0 3px #6a3c21;transition:transform .15s}
+.pick:hover {filter:brightness(1.08);transform:translateY(-2px)}
+.pick:active,.reset:active {transform:translateY(2px)}
+.pick svg {width:16px;fill:currentColor}
+.applied {font-size:14px;color:#cce3c7;padding-top:10px;border-top:1px solid #547960}
+.applied b {color:#ffda87}
+.winner {border-color:#f4cc72;background:linear-gradient(105deg,#215638,#16402a);box-shadow:inset 0 0 0 2px #16402a,0 2px #0c251c}
+.winner .value {color:#ffdb83}
+#witness {margin-top:15px;font-size:15px;color:#efe9ce;text-wrap:pretty}
+#witness strong {color:#ffd780}
+footer {padding:20px 8px 0;font-size:14px;color:#bfd7bc;display:flex;gap:10px 22px;justify-content:space-between;flex-wrap:wrap}
+footer strong {font-weight:600;color:#ecd29b}
+footer a {text-decoration:underline;text-underline-offset:3px}
+.sr {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+@media(max-width:930px){
+  .hero {min-height:180px}
+  .hero canvas {width:62%;height:auto}
+  .hero::before {background:linear-gradient(90deg,#0c281f 38%,#0c281f00 56%),linear-gradient(#0c281f 0%,transparent 24%)}
+  .intro {padding:20px 0 20px 20px;width:48%}
+  .intro p {font-size:15px}
+  .choice {padding:12px}
+  .metric+.metric {padding-left:10px}
+  .value {gap:4px;font-size:22px}
+  .value small {font-size:12px}
+  .tag {font-size:11px}
+  .facts {gap:4px}
+  .choices {gap:12px}
+}
+@media(max-width:760px){
+  .hero canvas {height:auto;width:65%;right:0;bottom:0}
+  .hero::before {background:linear-gradient(90deg,#0c281f 44%,#0c281fbd 48%,#0c281f00 57%),linear-gradient(#0c281f 0%,transparent 32%)}
+  col.name {width:20%}
+  .intro {padding:17px 0 17px 17px}
+  .intro p {font-size:14px}
+  h1 {font-size:35px}
+  .eyebrow {font-size:11px}
+  .intro-state {margin-bottom:10px}
+  .tag {width:100%}
+  .value {flex-direction:column;line-height:1.16;gap:2px}
+  .choices {gap:10px}
+  .phrase {gap:6px}
+  .phrase svg {width:20px}
+}
+@media(max-width:620px){
+  main {width:min(97%,535px)}
+  header {min-height:51px;padding:0 4px}
+  .brand {font-size:20px;gap:6px}
+  .brand svg {width:23px;height:25px}
+  nav {gap:15px;font-size:12px}
+  .frame {padding:6px;border-radius:5px}
+  .frame::before,.frame::after {display:none}
+  .hero {display:block}
+  .intro {width:auto;padding:14px 14px 0}
+  h1 {font-size:39px;margin:3px 0 5px}
+  .intro p {max-width:none;font-size:14px}
+  .hero canvas {position:static;width:100%;display:block;height:auto;margin-top:-12px;mask-image:linear-gradient(transparent,#000 23%)}
+  .hero::before {display:none}
+  .intro {position:relative;z-index:1}
+  .sheet,.compare {padding:14px}
+  .section-top {gap:7px 12px}
+  .legend {font-size:11px;gap:10px}
+  .category {font-size:10px;letter-spacing:.02em}
+  .portraits {height:29px}
+  .portraits svg {width:90%;height:auto;max-width:26px}
+  .portraits th {font-size:11px}
+  col.name {width:21%}
+  tbody tr {height:27px}
+  tbody th {font-size:13px}
+  .phrase svg {display:none}
+  .mark {width:11px;height:11px}
+  .mark.new::before,.mark.new::after {height:3px;top:4px}
+  .mark.sign {width:8px;height:8px}
+  .mark.both::after {inset:1px}
+  .instructions {font-size:13px}
+  .intro-state {gap:5px}
+  #hint {font-size:13px}
+  .choice {padding:10px 9px}
+  .choice-head {gap:4px}
+  .facts {margin-top:8px}
+  .pick {font-size:13px;gap:6px}
+  .pick svg {width:12px}
+  h3 {font-size:22px}
+  .tag {font-size:11px}
+  .value {font-size:19px}
+  .tiny {font-size:10px;letter-spacing:.02em}
+  .metric+.metric {padding-left:6px}
+  .applied {font-size:13px}
+  .reset {font-size:13px}
+  .legend span {gap:4px}
+  #witness {font-size:14px}
+}
+@media(max-width:430px){
+  .sheet,.compare {padding:12px 10px}
+  .facts {display:grid;grid-template-columns:1fr;gap:6px}
+  .metric+.metric {border:0;padding-left:0}
+  .value {flex-direction:row;align-items:baseline;font-size:20px;gap:5px}
+  .value small {font-size:11px}
+  .tag {font-size:11px;letter-spacing:-.025em}
+  .choice {padding:9px 8px}
+  .pick svg {display:none}
+  .pick {font-size:13px}
+  .choices {gap:8px}
+  .intro p {font-size:13px}
+  .category {letter-spacing:0}
+  .portraits th {font-size:10px}
+  .tag {min-height:2.7em}
+  h1 {font-size:36px}
+}
+@media(max-width:355px){
+  .category {font-size:9px}
+  .phrase {font-size:12px}
+  nav {gap:10px}
+  .legend {gap:6px;font-size:10px}
+  .tag {font-size:10px}
+  .pick {font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 24 26" aria-hidden="true" shape-rendering="crispEdges">
+      <path d="M10 0H14V2H16V5H18V7H20V9H4V7H6V5H8V2H10ZM10 2V5H14V2Z" fill-rule="evenodd"/>
+      <path d="M6 10H8V20H16V10H18V20H20V22H18V24H6V22H4V20H6Z"/>
+      <path d="M11 10H13V13H15V18H9V14H11Z" fill="#ff9652"/><path d="M11 14H13V18H11Z" fill="#fff0c9"/>
+    </svg>
+    The notice board
+  </div>
+  <nav aria-label="Research links">
+    <a href="index.html">Tavern ↗</a>
+    <a href="field.html">Field Guide ↗</a>
+  </nav>
+</header>
+<div class="frame">
+  <section class="hero" aria-labelledby="title">
+    <div class="intro">
+      <div class="eyebrow">A fictional tavern example</div>
+      <h1 id="title">The <i>Lantern</i> Inn</h1>
+      <p>Eight of eleven travelers want supper. The innkeeper wants to reach more hungry people while wasting a smaller share of invitations.</p>
+    </div>
+    <canvas width="216" height="84" id="village" role="img" aria-label="A lantern-lit woodland inn by the river, with a moored ferry and a sign on the path."></canvas>
+  </section>
+  <section class="sheet" aria-labelledby="map-title">
+    <div class="section-top">
+      <h2 id="map-title">Who sees each notice?</h2>
+      <div class="legend" id="legend" aria-label="Symbols"></div>
+    </div>
+    <table aria-label="The people reached by each notice">
+      <colgroup><col class="name"><col span="11"></colgroup>
+      <thead>
+        <tr class="category"><th></th><th class="hungry" colspan="8" scope="colgroup">8 want supper</th><th colspan="3" scope="colgroup">3 do not</th></tr>
+        <tr class="portraits" id="portraits"><th scope="col">Traveler</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="instructions" id="explain">Each column is one traveler. The gate sign reaches the same people whichever route you choose. Count each traveler only once.</p>
+  </section>
+  <section class="compare" aria-labelledby="question">
+    <div class="intro-state">
+      <h2 id="question" tabindex="-1">Which route would you expand?</h2>
+      <p id="hint">Pick one to see both results with the gate sign.</p>
+      <button type="button" class="reset" id="reset" hidden>↶ Try again</button>
+    </div>
+    <div class="choices">
+      <article class="choice" id="route-0">
+        <div class="choice-head"><h3>Market</h3><div class="tag" id="count-0"></div></div>
+        <div class="facts" id="facts-0"></div>
+        <button type="button" class="pick" id="pick-0">Choose market <svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 6H11L7 2L9 0L16 7L9 14L7 12L11 8H0Z"/></svg></button>
+        <p class="applied" id="gain-0" hidden></p>
+      </article>
+      <article class="choice" id="route-1">
+        <div class="choice-head"><h3>Ferry</h3><div class="tag" id="count-1"></div></div>
+        <div class="facts" id="facts-1"></div>
+        <button type="button" class="pick" id="pick-1">Choose ferry <svg viewBox="0 0 16 14" aria-hidden="true"><path d="M0 6H11L7 2L9 0L16 7L9 14L7 12L11 8H0Z"/></svg></button>
+        <p class="applied" id="gain-1" hidden></p>
+      </article>
+    </div>
+    <p id="witness"><strong>Precision</strong> is the share of people reached who want supper. <strong>Recall</strong> is the share of the eight hungry travelers reached.</p>
+    <p id="report" class="sr" aria-atomic="true" role="status"></p>
+  </section>
+</div>
+<footer>
+  <p><strong>The notice board</strong> · An illustration with invented counts. No experimental results are shown.</p>
+  <a href="field.html">Back to the field guide ↗</a>
+</footer>
+<noscript>Enable JavaScript to compare the two routes. The gate sign reaches more new diners on the ferry route.</noscript>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+// Travelers 1–8 want supper. The last three are passing through.
+const hungry = new Set([1,2,3,4,5,6,7,8]);
+const market = new Set([1,2,3,4,5,9]);
+const ferry = new Set([6,7,8,10]);
+const gate = new Set([1,2,3,4,6,11]);
+const names = ["Market","Ferry","Gate sign"];
+const routes = [market,ferry,gate];
+const people = Array.from({length:11},(_,i)=>i+1);
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+const svg = (body,box="0 0 18 16") => '<svg viewBox="'+box+'" aria-hidden="true" shape-rendering="crispEdges">'+body+'</svg>';
+const icons = [
+  svg('<path fill="#653e25" d="M2 6H4V14H14V6H16V16H2ZM4 11H14V14H4Z"/><path fill="#aa4025" d="M3 1H15V3H16V5H18V8H0V5H2V3H3Z"/><path fill="#ffcf67" d="M5 1H8V8H4V4H5ZM11 1H13V4H14V8H10V4H11Z"/>'),
+  svg('<path fill="#5d3526" d="M0 10H18V12H16V14H3V12H0ZM8 0H10V10H8Z"/><path fill="#277257" d="M10 1H11V3H13V5H15V7H16V9H10ZM1 15H17V16H1Z"/><path fill="#ac4a2d" d="M7 2H6V4H4V6H2V9H7Z"/>'),
+  svg('<path fill="#69422d" d="M7 0H10V16H7Z"/><path fill="#a2542d" d="M1 2H14V4H16V5H18V7H16V8H14V10H1Z"/><path fill="#ffe4a2" d="M3 5H12V7H3Z"/>')
+];
+function traveler(i) {
+  const hat = ["#ae4728","#237763","#72427b","#bc7727","#344b6c","#9a3538","#346142","#6a3d37","#485f88","#804e31","#a6662a"][i];
+  const skin = ["#edb67c","#c98455","#f8c990","#d49860"][i%4];
+  const cap = [
+    "M3 1H9V3H11V5H1V3H3Z","M2 0H4V1H8V2H10V4H11V5H1V3H2Z",
+    "M4 0H8V1H9V4H12V5H0V4H3V1H4Z","M1 2H3V1H9V2H11V4H10V5H2V4H1Z"
+  ][i%4];
+  return svg('<path fill="#392a24" d="M2 4H10V9H9V10H3V9H2ZM1 11H3V10H9V11H11V13H1Z"/>'+
+    '<path fill="'+skin+'" d="M3 5H9V9H3Z"/><path fill="#31221a" d="M4 6H5V8H4ZM7 6H8V8H7Z"/>'+
+    '<path fill="'+hat+'" d="'+cap+'M2 11H10V13H2Z"/><path fill="#ffe49a" d="M3 3H6V4H3ZM5 10H7V12H5Z"/>',"0 0 12 14");
+}
+$("portraits").innerHTML += people.map((id,i)=>'<th scope="col">'+traveler(i)+'<span class="sr">Traveler '+id+(hungry.has(id)?", wants supper":", passing through")+'</span></th>').join("");
+const marks = {hit:"Reached",miss:"Unreached",both:"Overlap",new:"New",sign:"Gate sign"};
+function symbol(type,delay=0) {
+  return '<i class="mark '+type+'" aria-hidden="true" style="--delay:'+delay+'ms"></i>';
+}
+function renderMap(after) {
+  $("rows").classList.toggle("play",after);
+  $("legend").innerHTML = (after ? ["hit","both","new","sign"] : ["hit","miss","sign"]).map(k=>'<span>'+symbol(k)+marks[k]+'</span>').join("");
+  $("rows").innerHTML = routes.map((set,i)=>{
+    const title = names[i];
+    const cells = people.map(id=>{
+      let type = set.has(id) ? (i===2?"sign":"hit") : "miss";
+      if (after && i!==2 && gate.has(id)) type = set.has(id)?"both":"new";
+      return '<td>'+symbol(type,id*32)+'<span class="sr">'+marks[type]+'</span></td>';
+    }).join("");
+    return '<tr><th scope="row"><span class="phrase">'+icons[i]+title+'</span></th>'+cells+'</tr>';
+  }).join("");
+  $("map-title").textContent = after ? "What the gate sign adds" : "Who sees each notice?";
+  $("explain").innerHTML = after ?
+    'The gate sign reaches <strong>five hungry travelers</strong>. Four already saw the market notice. Only one saw the ferry notice. Both routes also reach one new passerby.' :
+    'Each column is one traveler. The gate sign reaches the same people whichever route you choose. Count each traveler only once.';
+}
+function calc(set) {
+  const tp = [...set].filter(id=>hungry.has(id)).length;
+  return {tp,fp:set.size-tp,precision:tp/set.size,recall:tp/hungry.size};
+}
+function pct(x) {return (100*x).toFixed(1)+"%"}
+function update(choice) {
+  const after = choice!==null;
+  renderMap(after);
+  for (let i=0;i<2;i++) {
+    const old = calc(routes[i]);
+    const now = after ? calc(new Set([...routes[i], ...gate])) : old;
+    $("route-"+i).classList.toggle("winner",after && i===1);
+    $("count-"+i).textContent = now.tp+" hungry · "+now.fp+(now.fp===1?" passerby":" passersby");
+    $("facts-"+i).innerHTML = ["Precision","Recall"].map(title=>{
+      const key = title.toLowerCase();
+      const prev = after ? "<small>"+pct(old[key])+" →</small>" : "";
+      return '<div class="metric"><div class="tiny">'+title+'</div><div class="value">'+prev+'<span>'+pct(now[key])+'</span></div></div>';
+    }).join("");
+    $("pick-"+i).hidden = after;
+    $("gain-"+i).hidden = !after;
+    $("gain-"+i).innerHTML = after ? "<b>+"+(now.tp-old.tp)+"</b> newly reached "+(now.tp-old.tp===1?"diner":"diners")+(choice===i?" · Your pick":"") : "";
+  }
+  $("question").textContent = after ? "The ferry overtakes the market." : "Which route would you expand?";
+  $("reset").hidden = !after;
+  $("hint").hidden = after;
+  $("witness").innerHTML = after ?
+    '<strong>Why it matters.</strong> The market led on both measures, but the sign repeated more of its invitations. This puzzle separates the rule sets worth keeping now from the ones worth exploring next.' :
+    '<strong>Precision</strong> is the share of people reached who want supper. <strong>Recall</strong> is the share of the eight hungry travelers reached.';
+  $("report").textContent = after ? "You picked the "+names[choice]+". The market now reaches six hungry travelers, the ferry seven. Both reach two passersby. The ferry leads on both measures." : "";
+}
+let last = 0;
+function choose(i) {
+  last = i;
+  update(i);
+  $("reset").focus({preventScroll:true});
+  if ($("witness").getBoundingClientRect().bottom>window.innerHeight) {
+    $("witness").scrollIntoView({block:"nearest",behavior:reduced.matches?"instant":"smooth"});
+  }
+}
+$("pick-0").addEventListener("click",()=>choose(0));
+$("pick-1").addEventListener("click",()=>choose(1));
+$("reset").addEventListener("click",()=>{
+  update(null);
+  $("pick-"+last).focus({preventScroll:true});
+  if ($("map-title").getBoundingClientRect().top<0) $("map-title").scrollIntoView({block:"start",behavior:reduced.matches?"instant":"smooth"});
+});
+update(null);
+
+// Original pixel scene, drawn on a 216 × 84 canvas. All motion is decorative.
+const canvas = $("village");
+const ctx = canvas.getContext("2d");
+const r = (x,y,w,h,c) => {ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+const dot = (x,y,c) => r(x,y,1,1,c);
+let randSeed = 115;
+function rand(limit){randSeed=(Math.imul(randSeed,1664525)+1013904223)>>>0;return Math.floor((randSeed/4294967296)*limit)}
+function disk(x,y,radius,color) {
+  for(let j=-radius;j<=radius;j++) {
+    const dx = Math.floor(Math.sqrt(radius*radius-j*j));
+    r(x-dx,y+j,dx*2+1,1,color);
+  }
+}
+function pine(x,y,h,shade,lit) {
+  r(x-1,y-h+4,2,h-4,shade);
+  for(let j=0;j<h-4;j++){
+    const a = Math.floor(j*.152+(j%7)*.67);
+    r(x-a,y-h+j,a*2+1,1,shade);
+    if(j%4>1)r(x-a,y-h+j,1+Math.floor(a/3),1,lit);
+  }
+}
+function windowPane(x,y) {
+  r(x-1,y-1,11,12,"#402219");r(x,y,9,10,"#f68b31");
+  r(x+1,y+1,7,7,"#ffd35f");r(x+1,y+1,7,3,"#fff49e");
+  r(x+4,y,1,10,"#663a1c");r(x,y+4,9,1,"#663a1c");r(x-2,y+10,13,2,"#9d5530");
+}
+function lantern(x,y) {
+  r(x-2,y-1,5,7,"#4e2917");r(x-1,y,3,5,"#ff9f25");r(x,y,1,4,"#fffa9d");
+  r(x-1,y-2,3,1,"#b7772b");
+}
+function scene() {
+  const sky=["#142c36","#193841","#20464a","#305b59","#667764","#b08a58","#e49c59"];
+  sky.forEach((c,i)=>r(0,i*7,216,8,c));
+  for(let i=0;i<47;i++)dot(rand(216),rand(28),"#ffe5a6");
+  disk(94,18,12,"#e9b961");disk(94,17,11,"#ffdf8b");disk(93,16,9,"#fff4bd");
+  for(let i=0;i<17;i++)r(rand(210),14+rand(25),5+rand(25),1,["#ffce786b","#ffd38c42"][i%2]);
+  for(let i=0;i<216;i++){
+    const y=34+Math.floor(Math.sin(i*.072)*4+Math.sin(i*.19)*2)+rand(2);
+    r(i,y,1,24,"#325650");
+  }
+  for(let i=0;i<222;i+=4)pine(i,51+rand(3),10+rand(16),"#1b433a","#2b5947");
+  for(let i=0;i<216;i+=11)if(i<77 || i>181)pine(i,58,24+rand(21),"#102e26","#22503b");
+  r(0,52,216,32,"#27534d");
+  for(let n=0;n<183;n++)r(rand(128),53+rand(31),2+rand(8),1,["#3b7365","#143830","#689477","#25443b"][n%4]);
+  for(let y=53;y<84;y+=2)r(84+rand(14),y,1+rand(9),1,y%3?"#c98b3a":"#ffce65");
+  for(let y=52;y<84;y++) {
+    const x=111+Math.round(8*Math.sin(y*.26))-Math.floor((y-52)*.53);
+    r(x,y,216-x,1,y%5?"#23422b":"#314e29");
+    r(x,y,3,1,"#57602e");
+  }
+  for(let n=0;n<174;n++)r(122+rand(94),55+rand(29),1+rand(4),1,["#586d25","#815323","#152f21","#948738"][n%4]);
+  for(let y=60;y<84;y++){
+    const x=146+Math.round((y-59)*1.46+6*Math.sin(y*.35)),w=7+(y-58);
+    r(x-w/2,y,w,1,"#ac7541");r(x-w/2+rand(w),y,2+rand(5),1,"#d8a54d");
+  }
+  // Pier and ferry
+  for(const x of [67,84,100,116]){
+    r(x,60,3,12,"#311f17");r(x,60,1,8,"#ad7440");
+  }
+  r(63,62,63,5,"#432716");r(63,62,63,2,"#b3793b");
+  for(let i=63;i<125;i+=6)r(i,62,1,2,"#714021");
+  r(57,68,31,1,"#df9940");r(57,69,31,1,"#422716");
+  for(let j=0;j<4;j++)r(58+j,70+j,29-j*2,1,j%2?"#603622":"#99522a");
+  r(63,74,22,1,"#191c16");r(70,53,1,15,"#332215");
+  for(let j=0;j<12;j++)r(72,54+j,1+j,1,j<7?"#ffdb8a":"#b88b53");
+  r(66,55,4,2,"#d45d32");
+  // Main inn, plaster and beams
+  r(111,34,71,30,"#432317");r(114,36,65,25,"#c98642");
+  for(let j=38;j<61;j+=4)r(114,j,65,1,"#99512a");
+  r(111,35,70,5,"#68361c");r(109,61,75,3,"#57351d");
+  [113,126,137,155,165,177].forEach(x=>r(x,37,3,25,"#583119"));
+  r(108,60,74,2,"#301912");
+  r(163,9,8,16,"#743b27");r(161,9,12,3,"#402318");r(162,9,10,1,"#d38c54");
+  r(164,14,3,2,"#ba6b37");r(168,17,2,2,"#bc6537");
+  // Shingled roof
+  for(let j=0;j<21;j++){
+    const x=120-Math.floor(j*.64),w=53+2*Math.floor(j*.64);
+    r(x,j+16,w,1,j%4?"#225d43":"#3d8050");
+    r(x,j+16,2,1,"#a9aa52");r(x+w-2,j+16,2,1,"#19342a");
+    if(j%4!==0)for(let k=x+6+j%3;k<x+w-3;k+=7)dot(k,j+16,"#17432f");
+  }
+  r(105,36,83,3,"#392014");r(106,36,80,1,"#d79653");
+  r(119,15,55,2,"#61331c");r(120,15,52,1,"#d68e3e");
+  // Central gable
+  for(let j=0;j<28;j++){
+    const w=Math.floor(j*.72);
+    r(146-w,9+j,w*2+1,1,"#e2a952");r(144-w,9+j,4,1,"#572815");r(146+w,9+j,4,1,"#402014");
+    r(143-w,9+j,2,1,"#94a451");r(149+w,9+j,2,1,"#528349");
+  }
+  r(145,15,2,22,"#8c5123");r(129,36,35,2,"#50301c");
+  windowPane(142,24);windowPane(117,45);windowPane(166,45);
+  r(138,40,17,22,"#4b2b1b");r(141,42,11,19,"#754227");
+  for(let i=142;i<152;i+=3)r(i,42,1,18,"#996139");
+  r(143,43,7,6,"#ffbc44");r(146,43,1,6,"#512b13");r(143,46,7,1,"#512b13");r(149,53,2,2,"#ffd968");
+  r(136,62,21,2,"#bd7c41");r(134,64,25,2,"#70432a");r(133,65,27,1,"#dd9951");
+  lantern(133,46);lantern(159,46);
+  for(const [x,y] of [[114,57],[166,57],[184,63],[99,58]]){
+    r(x,y,10,3,"#784026");
+    for(let j=0;j<8;j++){const dy=rand(3);r(x+j,y-1-dy,2,dy+1,"#4b802e");dot(x+j,y-1-dy,j%2?"#ffab43":"#f57840")}
+  }
+  // Hanging lights and wooden sign
+  r(94,36,2,27,"#50331d");
+  for(let x=94;x<126;x++){
+    const y=36+Math.round(Math.sin((x-94)/32*Math.PI)*6);
+    dot(x,y,"#1c251c");
+    if(x%6===0){r(x,y+1,1,1,"#6f4c21");r(x-1,y+2,3,2,"#ffad28");dot(x,y+2,"#fffba3")}
+  }
+  r(181,47,3,28,"#482616");r(182,47,1,26,"#b07137");
+  r(179,48,18,2,"#58311a");r(187,50,1,3,"#2b2112");r(194,50,1,3,"#2b2112");
+  r(184,53,14,11,"#382014");r(185,54,12,9,"#995526");
+  r(188,57,5,4,"#ffdc81");r(193,57,2,3,"#ffcf61");r(193,58,1,1,"#985426");r(188,56,5,1,"#fff4b6");
+  for(let i=0;i<4;i++)pine(203+i*5,67+i*4,48+rand(23),"#0e291f","#224733");
+  for(let i=0;i<31;i++)r(111+rand(103),75+rand(9),1,1+rand(3),["#c39237","#668034","#122b1a"][i%3]);
+}
+scene();
+const background = ctx.getImageData(0,0,216,84);
+function animate(frame) {
+  ctx.putImageData(background,0,0);
+  for(let i=0;i<4;i++){
+    const j=(frame+i*5)%20;
+    r(165+Math.floor(j*.6),7-Math.floor(j*.59),2+Math.floor(j*.25),2,"#ffe8a834");
+  }
+  for(const [x,y] of [[133,47],[159,47],[121,48],[170,48]]) {
+    const g=ctx.createRadialGradient(x,y,1,x,y,8+Math.sin(frame*.46+x)*1.3);
+    g.addColorStop(0,"#ffce4b70");g.addColorStop(1,"#f7941d00");r(x-10,y-10,21,21,g);
+  }
+  for(let i=0;i<7;i++){
+    const t=frame*.2+i*29;
+    dot(103+i*12+Math.round(Math.sin(t)*2),69+(i%3)*4+Math.round(Math.cos(t)*2),Math.sin(t)>0?"#ffe36a":"#b09037");
+  }
+  for(let i=0;i<6;i++)r(78+i*4+Math.round(Math.sin(frame*.3+i)*3),55+i*5,3,1,"#ffdf898c");
+}
+let tick=0;
+animate(0);
+setInterval(()=>{if(!reduced.matches && !document.hidden)animate(++tick)},160);
+</script>
+</body>
+</html>
+
