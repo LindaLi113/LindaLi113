@@ -2,10 +2,10 @@
 
 <h2 align="center">Antares</h2>
 
-<p align="center"><b>GM</b>　You draw your sword.<br>
-<b>Me</b>　I said I was taking a short rest.<br>
-<b>White Cat</b>　The sardine tin won’t open.<br>
-<b>Me</b>　I draw my sword.</p>
+<p align="center"><b>Me</b>　I draw my sword.<br>
+<b>GM</b>　On a tin of sardines?<br>
+<b>Me</b>　It rolled initiative.<br>
+<b>White Cat</b>　It won.</p>
 
 <p align="center"><a href="https://lindali113.github.io/LindaLi113/">Tavern</a> &nbsp;·&nbsp; <a href="https://lindali113.github.io/LindaLi113/orrery.html">Night&nbsp;Post</a> &nbsp;·&nbsp; <a href="https://lindali113.github.io/LindaLi113/pass.html">Ride&nbsp;with&nbsp;Silver</a></p>
 
@@ -18,21 +18,22 @@
 </p>
 
 [Transformer attention](https://lindali113.github.io/LindaLi113/field.html#attention)　*Will the rain stop?*<br>
-“You’re *rain*.” The GM folds the paper just before *stop*. “No peeking.”
+“I’m *rain*. Can I see *stop*?”<br>
+“No. But it can see you.”
 
-I turn the [LLM sampler](https://lindali113.github.io/LindaLi113/field.html#tokens) down to 0.1.<br>
-The music box plays almost the same note every time. White Cat still sings it wrong.
+I set the [LLM sampler](https://lindali113.github.io/LindaLi113/field.html#tokens)’s temperature to 0.1. The music box keeps playing C.<br>
+White Cat sings it wrong seven times. On the eighth, I sing it that way too.
 
 [Multimodal LLMs](https://lindali113.github.io/LindaLi113/field.html#vision)　Two frosted postcards. One blue eye on each.<br>
-“I know that cat. The other eye’s green.”<br>
-“On both cards?”
+“Do I roll Perception?”<br>
+“You have sleeves.”
 
 <a href="https://lindali113.github.io/LindaLi113/field.html#gan"><img align="right" width="25%" src="https://lindali113.github.io/LindaLi113/art/duel.gif" alt="Watch a one-dimensional GAN train."></a>
 
 #### At the next table
 
 [GAN](https://lindali113.github.io/LindaLi113/field.html#gan)　One mints coins. The other learns to spot fakes.<br>
-The innkeeper hands mine back. “You forgot the other side.”
+I slip one in with the others. The innkeeper slips it back in my change.
 
 <br clear="right">
 
@@ -46,7 +47,7 @@ The innkeeper hands mine back. “You forgot the other side.”
 
 <p align="center"><a href="https://lindali113.github.io/LindaLi113/snowbell.html">Snowbell</a> &nbsp;·&nbsp; <a href="https://lindali113.github.io/LindaLi113/twinstars.html">Twin Stars</a></p>
 
-<p align="center"><sub>Five letters at the <a href="https://lindali113.github.io/LindaLi113/orrery.html">Night Post</a>. White Cat has a sixth.</sub></p>
+<p align="center"><sub>After the fifth letter at the <a href="https://lindali113.github.io/LindaLi113/orrery.html">Night Post</a>, ask White Cat about the wrong note.</sub></p>
 
 <a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/boardwalk.gif" alt="A robot dog chases White Cat’s red die down the boardwalk. Follow the dog back to the tavern."></a>
 
