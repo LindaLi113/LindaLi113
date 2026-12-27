@@ -524,13 +524,21 @@ const back=Object.keys(dest).find(k=>dest[k]===document.referrer.split('/').pop(
 if(back){player.x=zones[back][4];player.y=zones[back][5]+35;talk='return'}
 // The cat changes seats when the floor is quiet. Its hit area travels with it.
 const seats=[{x:1280,y:848},{x:251,y:917},{x:768,y:942}],catSpot=actors.silver;
-const rideHome = new URLSearchParams(location.search).get('ride')==='silver';
+const arrival=new URLSearchParams(location.search);
+const rideHome=arrival.get('ride')==='silver';
+let fare=rideHome&&/^[12]$/.test(arrival.get('tin'))?Number(arrival.get('tin')):0;
+let tinReport;
+try{tinReport=JSON.parse(read('tin.ride.v1'))}catch{}
+const backFromChase=!!fare&&tinReport?.fare===fare&&tinReport.finished;
+let tinGossip=backFromChase;
+if(location.hash==='#tin')talk='tinTurn';
 let seat=0,mounted=rideHome,fog=null,nap=5.8;
 if(rideHome){
  player.x=1360;player.y=563;talk='home';
  history.replaceState(null,'',location.pathname);
 }
 function title(k){
+ if(k==='gm')return tr('主持人','GM');
  return {knight:tr('Antares · 猫剑士','Antares · Cat Knight'),white:tr('白猫','White Cat'),silver:tr('银渐层','Silver'),mars:'Mars',desk:tr('星夜邮局','Night Post'),tree:tr('圣诞树','Fir tree'),door:mounted?tr('骑猫出门','Night Ride'):tr('雪径双星','Twin Stars'),bar:tr('雪铃夜班','Snowbell'),knot:tr('中国结','Red knot'),sky:tr('心宿二','Antares')}[k]
 }
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 20 20"><path fill-rule="evenodd" d="'+path+'"/></svg>';
@@ -541,6 +549,22 @@ for(const [id,[x,y,w,h]] of Object.entries(zones)){
 }
 function portrait(el,actor,t){
  const s=el.width,c=el.getContext('2d'),h=s*(actor==='white'?1.22:actor==='silver'?1.12:1.95);
+  if(actor==='gm'){
+   // The game master has put a sardine tin on a sheet of squared paper.
+   c.save();c.scale(s/25,s/25);
+   const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+   rect(0,0,25,25,'#efd094');
+   for(let i=2;i<25;i+=5){rect(i,0,1,25,'#dbb887');rect(0,i,25,1,'#dbb887')}
+   rect(4,18,19,2,'#ad7958');rect(6,20,15,1,'#ad7958');
+   const ink='#221e34',shine='#fff7cd';
+   c.translate(!motion.matches&&Math.sin(t*2)>.86?1:0,0);
+   rect(3,8,19,11,ink);rect(5,7,15,13,ink);rect(4,9,17,9,'#a4473b');
+   rect(4,10,15,6,'#db5340');rect(5,10,2,6,'#ff9671');
+   rect(5,8,15,1,shine);rect(4,9,17,1,'#7ea9af');rect(4,17,17,1,'#80a4af');rect(6,18,13,1,'#456478');
+   rect(8,12,7,3,shine);rect(10,11,4,5,shine);rect(15,13,2,1,shine);rect(17,11,1,5,shine);rect(10,12,1,1,ink);
+   rect(11,4,5,3,ink);rect(12,5,3,1,shine);rect(7,17,4,1,shine);
+   c.restore();return
+  }
  c.clearRect(0,0,s,s);drawParty(c,actor,s*(actor==='silver'?.48:.50),h+s*.05,h,'down',false,t)
 }
 const icons={bar:'M3 6h12v1h4v6h-4v2h-2v1H5v-1H3zM15 9v2h2V9zM2 17h15v1H2zM6 1h2v3H6zm4 1h2v3h-2z',door:'M3 18V5h2V3h2V2h6v1h2v2h2v13h-2V6h-2V4H7v2H5v12zm4 0V6l7 2v11zm4-6v2h2v-2z',sky:'M9 0h2v5h2v2h2v2h5v2h-5v2h-2v2h-2v5H9v-5H7v-2H5v-2H0V9h5V7h2V5h2zm0 7v2H7v2h2v2h2v-2h2V9h-2V7z'};
@@ -582,15 +606,32 @@ function say(which){
   break;
  }
  case 'white':
+ if(tinGossip){
+  actor='white';line=tr('怎么才回来？罐头都点完菜了。','What took you so long? The tin’s already ordered.');
+  ask('它点了什么？','What did it order?','tinOrder');
+  ask('看看你的明信片','Show me the postcard','eyes');break
+ }
  actor='white';line=tr('我把左眼借给森林，右眼借给湖。你猜我闭上眼睛的时候，它们去哪儿了？','I lent one eye to the forest and the other to the lake. Where do they go when I blink?');
  ask('进了你的梦里','Into your dreams','dream');ask('让我看看你的眼睛','Let me look','eyes');break;
  case 'dream':actor='white';line=tr('猜对了。上星期我在树上钓到一条鱼。','Exactly. Last week I caught a fish in a tree.');ask('请你喝一杯','A drink for you','bar');break;
  case 'eyes':actor='white';line=tr('我的明信片冻在玻璃上了。帮我擦开一小块？','My postcard froze to the window. Could you clear a patch for me?');ask('擦开明信片','Clear the frost','vision');break;
  case 'white2':actor='white';line=tr('看见外面的两排脚印了吗？我来回走了一次。这样回家的时候，就好像有人来接我。','Two sets of tracks outside. I walked out and back. Now it looks like someone came to meet me.');ask('今晚一起走','Walk with us','door');ask('想喝什么？','Thirsty?','bar');break;
  case 'home':
+  if(fare){
+   actor='silver';
+   if(!backFromChase)line=tr('它在灯下等着呢。追不追了？','It’s waiting under the lamp. Shall we?');
+   else line=fare===1?tr('回来的路也是上坡。你把地图再转一下。','It was uphill both ways. Turn the map round again.'):
+    tr('那两条鱼，罐头替你付了。别问。我也没敢问。','The tin paid your two fish. Don’t ask. I didn’t.');
+   break
+  }
  actor='silver';line=read('paid')==='yes'?tr('鱼干我收了。你肩上还落着一小片极光。','Fare paid. There’s still a scrap of aurora on your shoulder.'):tr('先别下来。爪子底下的雪还没化。','Stay up there. I still have snow between my toes.');break;
- case 'ride':actor='silver';line=tr('手扶稳。踩到尾巴就自己走。','Hold on. Step on my tail and you walk.');break;
- case 'rest':actor='silver';line=tr('车费一条鱼。挂账吧。','One fish for the ride. I’ll put it on your tab.');break;
+ case 'ride':
+  actor='silver';
+  line=fare===2?tr('两条鱼。每到一盏灯，我先拍一爪。弹回来的归你。','Two fish. I’ll bat it first at each lamp. You take the rebound.'):
+       fare===1?tr('一条鱼。你拿剑背拍，我负责跑。','One fish. You bat it with the flat of your sword. I run.'):
+       tr('手扶稳。踩到尾巴就自己走。','Hold on. Step on my tail and you walk.');break;
+ case 'rest':actor='silver';line=tinGossip?tr('去问问白猫。它刚给罐头拿了份菜单。','Ask White Cat. I just saw a menu go over to the tin.'):
+  tr('车费一条鱼。挂账吧。','One fish for the ride. I’ll put it on your tab.');break;
  case 'drift':actor='silver';line=tr('谁说我挪了？我一直坐在这儿。','Moved? I’ve been here the whole time.');break;
  case 'silver':
  actor='silver';line=tr('球里写着，今晚有个法师要失灵。','The orb tells me a mage will lose his magic tonight.');
@@ -621,7 +662,28 @@ function say(which){
  case 'tinFirst':
   actor='white';line=tr('罐头。','The tin.');
   ask('它掷了多少？','What did it roll?','tinRoll');
-  ask('等它先动','Wait for it to move','tinWait');break;
+  ask('等它先动','Wait for it to move','tinWait');
+  ask('轮到它了，请。','Let it take its turn','tinTurn');break;
+ case 'tinTurn':
+  actor='gm';line=tr('沙丁鱼罐头往门口滚了六英寸。','The sardine tin rolls six inches towards the door.');
+  ask('地图上的六英寸？','On the map?','tinMap');
+  ask('我替它开门','I hold the door open','tinDoor');
+  ask('我拔剑','I draw my sword','tinOpen');break;
+ case 'tinOrder':
+  actor='white';line=tr('一杯水。不要柠檬。它说那样看着像摆盘。','Water. No lemon. Said it looked too much like a garnish.');break;
+ case 'tinMap':
+  actor='gm';line=tr('……六英里。谁还有空白的方格纸？','…Six miles. Has anyone got another sheet of graph paper?');
+  ask('银渐层！','Silver!','tinFare');break;
+ case 'tinDoor':
+  actor='white';line=tr('门关一下。冷。还有，你刚把早饭放跑了。','Shut the door. It’s cold. Also, you’ve let breakfast out.');
+  ask('银渐层！','Silver!','tinFare');break;
+ case 'tinFare':
+  actor='silver';line=tr('追上它？两条鱼。上坡。','To catch it? Two fish. It’s uphill.');
+  ask('成交。你先出爪。','Deal. You go first.','tinTwo');
+  ask('我把地图倒过来','I turn the map upside down','tinHaggle');break;
+ case 'tinHaggle':
+  actor='silver';line=tr('……一条。你自己挥剑。地图给我。','…One fish. You do the batting. Give me the map.');
+  ask('上猫','Saddle up','tinOne');break;
  case 'tinRoll':
   actor='white';line=tr('它滚到桌子底下去了。等我一下。','Off the table. Hang on.');
   ask('拿剑撬开','Use the sword','tinOpen');break;
@@ -648,16 +710,29 @@ function say(which){
   if(which==='ride'||which==='home')ask('推门去雪径','Ride into snow','door');
   ask('下地','Dismount','off')
  }
- else if(actor==='silver'){
+ else if(actor==='silver'&&which!=='tinFare'&&which!=='tinHaggle'){
   ask('捎我一程','Give me a lift','lift');
   if(which!=='drift')ask('挪个窝','Change seats','mist')
  }
+ if(!mounted&&(which==='white'||which==='white2'))ask('轮到罐头了','The tin’s turn','tinTurn');
  if(actor!=='knight'&&met.size===3&&!which.startsWith('tin'))ask('去树下合影','Group photo','tree');
  const replies=$('choices'),active=document.activeElement;
  const followFocus=replies.contains(active)&&active.matches(':focus-visible');
  $('speaker').textContent=title(actor);$('speech').textContent=line;replies.replaceChildren();portrait($('face'),who,1.35);
  for(const [label,k] of choices){
-  let b=document.createElement('button');b.textContent=label;b.dataset.reply=k;b.onclick=()=>{chime(740);if(k==='lift')go('lift');else if(k==='off')dismount();else if(k==='mist')switchSeat(true);else if(k==='snap')snap();else if(zones[k]||k==='vision')go(k);else say(k)};replies.append(b)
+  let b=document.createElement('button');b.textContent=label;b.dataset.reply=k;
+  b.onclick=()=>{
+   chime(740);
+   if(k==='tinOrder')tinGossip=false;
+   if(k==='tinOne'||k==='tinTwo'){fare=k==='tinOne'?1:2;go('lift')}
+   else if(k==='lift')go('lift');
+   else if(k==='off')dismount();
+   else if(k==='mist')switchSeat(true);
+   else if(k==='snap')snap();
+   else if(zones[k]||k==='vision')go(k);
+   else say(k)
+  };
+  replies.append(b)
  }
  // Keep keyboard players in the conversation until there are no replies left.
  if(followFocus)(replies.firstElementChild||floor).focus({preventScroll:true})
@@ -698,7 +773,7 @@ function placeCat(n){
  planCorners()
 }
 function dismount(){
- path=[];intent='';held.clear();mounted=false;
+ path=[];intent='';held.clear();mounted=false;fare=0;
  const i=dist(player,seats[0])>dist(player,seats[1])?0:1;
  placeCat(i);nap=10;
  fog=motion.matches?null:{age:1.65,to:i};chime(294);say('rest')
@@ -797,6 +872,7 @@ function arrive(){
   [784,1047,1319].forEach((f,i)=>chime(f,.8,.025,i*.12));say(id);return
  }
  scene=id;paused=true;travel=0;held.clear();bookmark=id==='vision'?'field.html#vision':id==='door'&&mounted?'pass.html':dest[id];
+ if(id==='door'&&mounted&&fare)bookmark+='?tin='+fare;
  $('shade').textContent=id==='vision'?tr('结霜的明信片','Frosted postcard'):title(id);
  chime(id==='door'?220:659);chime(id==='door'?330:988,.8,.035,.12);
  const span=motion.matches?0:id==='door'?610:160;

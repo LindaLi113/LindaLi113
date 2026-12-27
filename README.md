@@ -5,7 +5,8 @@
 <p align="center"><b>Me</b>　I draw my sword.<br>
 <b>GM</b>　On a tin of sardines?<br>
 <b>Me</b>　It rolled initiative.<br>
-<b>White Cat</b>　It won.</p>
+<b>White Cat</b>　It won.<br>
+<b>Me</b>　<a href="https://lindali113.github.io/LindaLi113/#tin">All right. What does it do?</a></p>
 
 <p align="center"><a href="https://lindali113.github.io/LindaLi113/">Tavern</a> &nbsp;·&nbsp; <a href="https://lindali113.github.io/LindaLi113/orrery.html">Night&nbsp;Post</a> &nbsp;·&nbsp; <a href="https://lindali113.github.io/LindaLi113/pass.html">Ride&nbsp;with&nbsp;Silver</a></p>
 

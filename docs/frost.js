@@ -26,10 +26,14 @@ let stick=null,aim=null,tracking=false,stickX=0,stickY=0,pointId=-1,attackBuffer
 const down=k=>held.has(k)||[...touches.values()].includes(k);
 // A shift drink is optional. Keep its two ingredient numbers for the ride in this tab.
 const ticket=new URLSearchParams(location.search).get('cup');
+const fare=Number(new URLSearchParams(location.search).get('tin'));
+const chase=fare===1||fare===2;
+let tin=null, volleys=0;
+if(chase)for(const id of ['inn','home'])$(id).href='index.html?ride=silver&tin='+fare;
 const isCup=s=>typeof s==='string'&&/^[012][345]$/.test(s);
 if(isCup(ticket)){
  write('flask.v1',ticket);
- history.replaceState(null,'',location.pathname);
+ history.replaceState(null,'',location.pathname+(chase?'?tin='+fare:''));
 }
 let base,top,mistTime,punches=0;
 function equip(code){
@@ -46,6 +50,12 @@ function flaskLabel(){
 const freshLine=[silver,'断轨那边，三盏灯都灭了。往右走，坐稳。','All three lights went out. Head right. Hold on.'];
 function say(who,cn,en,secs=3){dialog={who,cn,en,until:clock+secs};set('who',L(...who));set('line',L(cn,en))}
 function hints(){
+ if(tin?.phase==='ready'&&lit<3){
+  if(fare===2&&tin.first)return [silver,'往右。第一下我来。弹回来你再挥剑。','Ride right. I’ll serve. Swing when it comes back.'];
+  if(canBat())return [silver,'就这儿。拿剑背拍它！','Right there. Use the flat of the blade!'];
+  if(hero.x>tin.x+99)return [silver,'罐头在你左边。它腿短。','Back up. Short legs, that tin.'];
+  return [silver,'往右靠近罐头，挥剑把它打出去。','Ride right. Swing near the tin to bat it at a guard.'];
+ }
  if(lit===3&&punches===7)return [silver,'往右过铜门。车票上有三颗星，够两只猫坐了。','Through the brass arch. Three stars. Enough for two cats.'];
  if(lit===3)return [silver,'过前面那道铜门。看，雪上有两行脚印。','Ride through the brass arch. Look at those tracks.'];
  if(hero.star&&foes.some(e=>e.awake&&e.hp>0))return starHint();
@@ -56,7 +66,8 @@ function hints(){
 }
 function hud(){
  set('stage',L(grounds[lit],locales[lit]));
- set('fish',L('鱼干 ','Fish ')+snacks.filter(f=>f.got).length+'/3');
+ set('fish',(chase?L('回击 ','Rallies ')+[1,2,4].filter(b=>volleys&b).length:
+  L('鱼干 ','Fish ')+snacks.filter(f=>f.got).length)+'/3');
  document.querySelectorAll('.route g path').forEach((p,i)=>{
  // The three lamp diamonds double as the tram ticket.
  const x=10+i*34,punched=!!(punches&(1<<i));
@@ -69,6 +80,7 @@ function hud(){
 function labels(){
  document.documentElement.lang=zh?'zh-Hans':'en';document.title=L('雪径双星 · 守灯夜','Twin Stars · Night Ride');
  set('name',L('雪径双星','Twin Stars'));set('subtitle',L('TWIN STARS · 守灯夜','NIGHT RIDE'));
+ if(chase)set('subtitle',L('追早饭','RUNAWAY TIN'));
  set('lang',L('EN','中文'));set('puzzles',L('双星解谜','Puzzles'));set('inn',L('← 回酒馆','← Tavern'));set('home',L('回酒馆','Tavern'));
  set('sound',sound?'♫':'♩×');$('sound').setAttribute('aria-pressed',sound);$('sound').title=L('音效','Sound');$('sound').setAttribute('aria-label',$('sound').title);
  $('pause').title=L('暂停 / 继续','Pause / Resume');$('pause').setAttribute('aria-label',$('pause').title);
@@ -76,6 +88,7 @@ function labels(){
  for(const [id,cn,en] of [['cut','拔剑','Strike'],['guard','格挡','Guard'],['mist','化雾','Mist']])$(id).querySelector('span').textContent=L(cn,en);
  set($('controls')?'controls':'guide',small.matches?L('点雪地移动，按住剑连斩。盾亮时点格挡接星，再点剑还击。','Tap snow to ride. Hold Strike for combos. Tap Guard on gold, then tap the sword.'):L('方向键移动，按住 J 连斩。盾亮时按 K 接星，再按一次 J 还击。','Arrows to ride. Hold J to slash. Tap K on gold to catch a star, then press J to cast.'));
  if($('flask'))set('flask',flaskLabel());
+ if(chase)set('controls',small.matches?L('点雪地移动。罐头闪金光时点剑回击，打中就能还星。','Tap snow to ride. Tap the sword when the tin glows gold to earn a star.'):L('方向键移动。罐头闪金光时按 J 回击，打中就能还星。','Arrows to ride. Press J when the tin glows gold to earn a star.'));
  if($('nightcap'))set('nightcap',base<0?L('雪铃夜班','Night shift'):L('换一杯','Refill'));
  if(dialog){set('who',L(...dialog.who));set('line',L(dialog.cn,dialog.en))}
  hud();overlay()
@@ -88,7 +101,7 @@ function overlay(){
  set('head',pause?L('歇会儿','Rest a moment'):won?L('末班车到了','The last tram'):L('雪好厚。','Deep snow.'));
  const ending=snacks.every(f=>f.got)?L('你分了我三条鱼。作为回礼，明天也来接你。','Three fish. I’ll pick you up tomorrow, too.'):paid?L('车费收到了。剩下的那段路，我背你。','Fare paid. I’ll carry you the rest of the way.'):L('没带鱼？记在酒馆的账上吧。','No fish? Put it on the tavern tab.');
  set('note',pause?L('盾亮时格挡，剑上会留一颗星。再按剑还击。红圈里的落冰要躲。','Guard on gold to catch a star. Tap the sword to fire. Dodge falling ice.'):won?L('三盏灯连成一线。断轨上，一列星光驶过。','The lamps align. A train of stars crosses the broken track.')+'\n'+ending:L('银渐层抖了抖毛，把你驮回最近的灯下。','Silver shakes off the snow and carries you back.'));
- if(won){
+ if(won&&!chase){
   if(punches===7){
    set('head',L('白猫 · 末班车司机','White · Tram driver'));
    set('note',L('驾驶室里伸出一只白爪。「两张票。」','A white paw reaches out of the cab. “Two tickets.”')+'\n'+
@@ -96,7 +109,16 @@ function overlay(){
      L('我翻了翻空口袋。白爪又伸了出来，塞给我两张票。','I turn out my empty pockets. The paw comes back with two tickets.')));
   }else set('note',$('note').textContent+'\n'+L('司机捎了句话。每盏灯下都用还星打中一次，就能见上一面。','Hit a foe with a star at each lamp to meet the driver.'));
  }
- if(won&&guarded>0)set('note',$('note').textContent+'\n'+L('格挡成功 '+guarded+' 次','Blocks · '+guarded));
+ if(chase&&pause)set('note',L('每盏灯下，罐头都能打个来回。','One rally per lamp.')+' '+(fare===2?
+  L('银渐层先拍。','Silver serves.'):L('靠近罐头挥剑发球。','Swing near the tin to serve.'))+
+  L('弹回来闪金光时再挥一剑，剑上会多一颗星。鱼干仍能补血。',' Swing on gold as it comes back to earn a star. Fish still heal you.'));
+ if(chase&&won){
+  set('head',volleys===7?L('第三位队员','Party of three'):L('先攻','Initiative'));
+  set('note',volleys===7?
+   L('「两张票，行李免费。」\n「三张。它救过我三次了。」\n我把靠窗的位子让给了罐头。','“Two tickets. Luggage rides free.”\n“Three. It saved my neck three times.”\nI give the tin the window seat.'):
+   L('「它又比我们先到。」\n罐头在靠窗的座位上。旁边两个位子，各搁着一条沙丁鱼。','“It beat us again.”\nThe tin has the window seat. It saved us the next two with a sardine on each.'));
+ }
+ if(won&&guarded>0&&!chase)set('note',$('note').textContent+'\n'+L('格挡成功 '+guarded+' 次','Blocks · '+guarded));
  set('go',pause?L('接着走','Resume'):won?L('再骑一趟','Ride again'):L('从灯下再战','Retry here'));
 }
 function clearInput(){
@@ -112,13 +134,14 @@ function spawn(kind,x,y){
  return {x,y,home:x,kind,hp,max:hp,awake:false,dir:-1,act:'approach',timer:0,wind:0,beat:0,hurt:0,dead:0,v:0,delay:.34}
 }
 // A checkpoint is a safe stretch of the road, never a frame in the middle of a fight.
-const rideKey='ride.v1';
+const rideKey=chase?'tin.ride.v1':'ride.v1';
 function checkpoint(){
- write(rideKey,JSON.stringify({lit,guarded,punches,fish:snacks.map(f=>f.got),finished:mode==='won'}));
+ write(rideKey,JSON.stringify({lit,guarded,punches,fish:snacks.map(f=>f.got),finished:mode==='won',...(chase?{fare,volleys}:{})}));
 }
 function savedRide(){
  try{
   const s=JSON.parse(read(rideKey));
+  if(chase&&s?.fare!==fare)return null;
   if(s&&[0,1,2,3].includes(s.lit)&&Number.isSafeInteger(s.guarded)&&s.guarded>=0
     &&Array.isArray(s.fish)&&s.fish.length===3&&s.fish.every(v=>typeof v==='boolean')
     &&(s.finished===false||s.finished===true&&s.lit===3))return s;
@@ -130,13 +153,15 @@ function start(retry=false,saved=null){
    lit=saved?.lit??0;guarded=saved?.guarded??0;hearts=5+lit+Number(base===0);
    punches=Number.isInteger(saved?.punches)&&saved.punches>0?saved.punches&((1<<min(3,lit+1))-1):0;
    snacks=[[647,282],[1190,201],[1706,275]].map(([x,y],i)=>({x,y,got:saved?.fish[i]??false}));
-   write('paid',snacks.some(f=>f.got)?'yes':'no')
+   if(!chase)write('paid',snacks.some(f=>f.got)?'yes':'no');
+   volleys=chase&&Number.isInteger(saved?.volleys)?saved.volleys&((1<<min(3,lit+1))-1):0;
  }
  clock=stop=shake=postFlash=launch=0;tram=-1;
  hero={x:[136,675,1260,1620][lit],y:246,hp:hearts,star:base===2&&lit<3,release:0,cast:0,dir:1,speed:0,pace:0,hurt:0,dash:0,cd:0,block:false,drawn:0,sword:0,window:0,combo:0,hit:new Set(),shine:0};
  cam=clamp(hero.x-216,0,1296);
  shots=[];shards=[];ghosts=[];tracks=[];motes=[];stars=[];ripples=[];slow=snowClock=0;
  foes=[[spawn(0,418,244)],[spawn(1,953,253),spawn(0,1050,206)],[spawn(2,1564,239)],[]][lit];
+ resetTin();
  say(...(retry?[silver,'刚才那下不算。踩的地方太滑。','That one didn’t count. Slippery patch.']:hints()),5);
  hud();cover(saved?.finished?'won':'play');checkpoint()
 }
@@ -191,7 +216,12 @@ function winPost(){
  hero.shine=.54;postFlash=1.2;
  shots=[];shards=[];aim=null;tracking=false;ring(493,659,831,987);
  pop(posts[lit-1],136,'#ffdf89',40,88,70);hud();
- say(...[[silver,'亮了。剑柄也热起来了。下一盏，往右。','One light. The hilt is warm. Next one’s east.'],[knight,'听见了。是末班车的汽笛。往右走。','That was the last tram’s whistle. Keep riding east.'],[silver,'最后一盏。往右，去那道铜拱门。','All three. Ride right to the brass arch.']][lit-1],4);
+ if(chase&&volleys===(1<<lit)-1){
+  const gm=['主持人','GM'];
+  say(...[[gm,'罐头分走了你一半的经验值。','The tin gets half the XP.'],
+   [knight,'等一下。它怎么比我高一级？','Hang on. How’s it a level ahead of me?'],
+   [silver,'往右，去铜门。队长在那儿等我们。','Right, through the arch. Our party leader’s waiting.']][lit-1],4)
+ }else say(...[[silver,'亮了。剑柄也热起来了。下一盏，往右。','One light. The hilt is warm. Next one’s east.'],[knight,'听见了。是末班车的汽笛。往右走。','That was the last tram’s whistle. Keep riding east.'],[silver,'最后一盏。往右，去那道铜拱门。','All three. Ride right to the brass arch.']][lit-1],4);
  launch=1.2
 }
 function strike(e,damage,star=false){
@@ -344,15 +374,81 @@ function ride(dt){
   }
  }
  for(const f of snacks)if(!f.got&&abs(h.x-f.x)<33&&abs(h.y-f.y)<30){
-  f.got=true;write('paid','yes');checkpoint();h.hp=min(hearts,h.hp+1);
+  f.got=true;if(!chase)write('paid','yes');checkpoint();h.hp=min(hearts,h.hp+1);
   pop(f.x,f.y-10,'#ffd77d',20,48);ring(786,1180);hud();
-  say(silver,...[['收了。尾巴可以借你当围巾。','Paid. You can borrow my tail as a scarf.'],['第二条。算往返。','Two fish. That covers the way back.'],['第三条我给白猫留着。你别说。','The third is for White. Keep it quiet.']][snacks.filter(v=>v.got).length-1],2.5)
+  if(chase)say(silver,...[['自己吃。说好我收沙丁鱼。','Eat it. You promised me sardines.'],['它怎么知道哪条路是近道？','How does it know the shortcut?'],['这条给白猫。它还没吃早饭。','Save that one for White Cat.']][snacks.filter(v=>v.got).length-1],2.5);
+  else say(silver,...[['收了。尾巴可以借你当围巾。','Paid. You can borrow my tail as a scarf.'],['第二条。算往返。','Two fish. That covers the way back.'],['第三条我给白猫留着。你别说。','The third is for White. Keep it quiet.']][snacks.filter(v=>v.got).length-1],2.5)
  }
  if(lit===3&&h.x>1771&&tram<0){
   tram=0;h.dir=-1;h.speed=0;h.sword=h.dash=0;h.block=false;clearInput();
   say(silver,'嘘。听见没？', 'Shh. Hear that?',5);
   ring(392,494,587);tone(415,391,1.52,.046,.44,'triangle');tone(524,496,1.48,.039,.48,'triangle')
  }
+}
+// One tin per lamp. A missed return lands in the snow for another serve.
+function resetTin(){
+ tin=chase&&lit<3&&!(volleys&(1<<lit))?
+  {lamp:lit,phase:'ready',x:posts[lit]-140,y:246,age:0,height:0,first:true}:null
+}
+function canBat(){
+ if(!tin||tin.lamp!==lit||hero.dash||hero.cast||hero.block)return false;
+ return tin.phase==='ready' ? (fare===1||!tin.first)&&abs(hero.x-tin.x)<100&&foes.some(f=>f.hp&&f.awake)
+  :tin.phase==='back'&&tin.age>=.34;
+}
+function batTin(automatic=false){
+ const e=target();
+ if(!e||!e.awake||(!automatic&&!canBat()))return false;
+ const volley=tin.phase==='back';
+ if(!automatic){
+  hero.dir=sgn(e.x-hero.x)||hero.dir;
+  // This swing hits the tin only, even at point-blank range.
+  hero.drawn=4;hero.hit=new Set(foes);hero.combo=1;hero.sword=hero.length=.34;
+  hero.release=attackBuffer=0
+ }
+ Object.assign(tin,{phase:volley?'smash':'flight',age:0,fromX:tin.x,fromY:tin.y,fromH:tin.height});
+ pop(tin.x,tin.y-tin.height-12,volley?'#6affec':'#ffe19c',10);
+ tone(automatic?440:760,volley?1580:1100,.12,.05);return true
+}
+function chaseTin(dt){
+ const b=tin;
+ if(!b)return;
+ if(b.lamp!==lit){tin=null;return}
+ b.age+=dt;
+ if(b.phase==='ready'){
+  if(fare===2&&b.first&&foes.some(e=>e.hp&&e.awake))batTin(true);
+  return
+ }
+ const e=target();if(!e)return;
+ const returning=b.phase==='back';
+ const u=min(1,b.age/(returning?.71:b.phase==='smash'?.28:.44));
+ const endX=returning?hero.x+clamp(e.x-hero.x,-60,60):e.x;
+ b.x=b.fromX+(endX-b.fromX)*u;
+ b.y=b.fromY+((returning?hero.y:e.y)-b.fromY)*u;
+ b.height=b.fromH*(1-u)+(returning?29:22+e.kind*7)*u+4*u*(1-u)*(quiet.matches?5:34);
+ if(returning){
+  if(b.age>=.34&&!b.cued){
+   b.cued=true;ring(880);
+   say(silver,small.matches?'现在，点剑！':'现在，按 J！',small.matches?'Now! Tap the sword!':'Now! Press J!',1.1)
+  }
+  if(b.age>(quiet.matches?1.88:1.35)){
+   b.x=clamp(endX,55,posts[lit]+125);b.phase='ready';b.height=0;b.age=0;
+   say(silver,'它还没开。再挥一剑。','Still sealed. Give it another whack.',2)
+  }
+  return
+ }
+ if(u<1)return;
+ const smash=b.phase==='smash';
+ pop(b.x,b.y-b.height-12,smash?'#71ffed':'#ffdf80',15);ring(554,831);
+ if(smash){
+  volleys|=1<<lit;tin=null;hero.star=true;hero.release=0;checkpoint();hud();
+  say(silver,'它给你捎了颗星。再挥剑！','It brought you a star. Swing again!',2.1);
+ }else{
+  Object.assign(b,{phase:'back',age:0,cued:false,fromX:b.x,fromY:b.y,fromH:b.height});
+  if(!b.first)return;
+  b.first=false
+ }
+ e.act='stun';e.timer=smash?1.15:.72;
+ strike(e,smash?2:1)
 }
 function charge(e,spell){
  const h=hero;
@@ -442,13 +538,14 @@ function tick(dt){
  clock+=dt;shake=max(0,shake-dt);postFlash=max(0,postFlash-dt);
  if(launch>0){
   launch-=dt;
-  if(launch<=0)foes=lit===1?[spawn(1,953,253),spawn(0,1050,206)]:lit===2?[spawn(2,1564,239)]:[]
+  if(launch<=0){foes=lit===1?[spawn(1,953,253),spawn(0,1050,206)]:lit===2?[spawn(2,1564,239)]:[];resetTin()}
  }
  if(tram>=0){
   tram+=dt;
   if(tram>(quiet.matches?.9:3.48)){cover('won');checkpoint();ring(784,1175)}
  }else ride(dt);
  if(mode!=='play')return;
+ if(chase&&tram<0)chaseTin(dt);
  flyStars(dt);
  slow=max(0,slow-dt);snowClock+=slow>0 ? dt*.12 : dt;
  // Stretch the telegraph until the player commits. The rider keeps full control.
@@ -503,6 +600,34 @@ function pickup(f,t){
  oval(x,f.y,11,3,'#172f4c77');glow(x,y,16,'#fff7a066');
  oval(x,y,9,5,'#613731');oval(x,y,8,4,'#ef9444');box(x-4,y-3,8,2,'#ffed91');
  for(let j=0;j<5;j++)box(x+7+j,y-j,1,2*j+1,'#c67338');box(x-5,y-1,2,2,'#402331');gleam(x+8,y-8,2,'#fffda9')
+}
+function paintTin(t){
+ const b=tin;
+ if(!b||b.lamp!==lit)return;
+ const x=r(b.x),y=r(b.y-b.height-13),gold=canBat(),air=b.phase!=='ready';
+ const rim=gold?'#ffda77':b.phase==='smash'?'#74fff5':'#a4dae4';
+ oval(x,b.y,15,4,'#10253c69');
+ if(gold||air)glow(x,y,26,rim+'b0');
+ if(air&&!quiet.matches)for(let i=1;i<=3;i++){
+  let dx=sgn(b.x-b.fromX)||1;
+  bar(x-dx*13,y-10+5*i,x-dx*(19+(i%2?0:10)),y-10+5*i,rim,2)
+ }
+ ctx.save();ctx.translate(x,y);
+ if(air&&!quiet.matches)ctx.rotate(r(b.age*12)*PI/6);
+ // Double crimp, torn red label and a gilt sardine.
+ const edge='#171933',paper='#fff1b7';
+ box(-12,-10,24,20,edge);box(-14,-8,28,16,edge);
+ box(-11,-8,22,16,'#ad3b34');box(-10,-5,18,10,'#ee5a3e');box(-9,-5,2,10,'#ff9870');
+ for(const dy of [-8,5]){box(-12,dy,24,3,'#527895');box(-11,dy,21,2,rim);box(-9,dy,7,1,'#fff8dd')}
+ box(-5,-2,9,5,paper);box(-3,-3,5,7,paper);box(4,-1,2,3,paper);box(6,-3,2,7,paper);box(-4,-1,2,2,edge);
+ box(-3,-13,8,5,edge);box(-2,-12,6,3,rim);box(-1,-11,4,1,edge);
+ ctx.restore();
+ if(gold||b.phase==='ready'){
+  let v=quiet.matches?0:r(1.5*sin(t*7));
+  for(const k of [-1,1])bar(x+k*5,y-24+v,x,y-19+v,edge,4);
+  for(const k of [-1,1])bar(x+k*5,y-25+v,x,y-20+v,gold?'#ffdc73':'#fff4d0',2);
+  if(gold)gleam(x+11,y-9,5,paper)
+ }
 }
 function warning(e){
  const v=1-e.timer/e.wind;
@@ -566,7 +691,15 @@ function nightTrain(){
   box(-11,-12,20,2,'#fff1c6');box(-12,-3,24,1,'#ffd37e');
   for(let w=-10;w<10;w+=5)box(w,-9,4,4,'#fff8a8');
   for(let w of [-9,7])box(w,-1,4,2,'#182435');
-  if(!j&&punches===7){
+  if(j===1&&chase){
+   // Window seat. The new party leader is just tall enough to see out.
+   box(-8,-13,15,11,'#10172c');box(-7,-12,13,9,'#d44031');
+   for(const y of [-12,-5])box(-7,y,13,2,'#bcdfec');
+   box(-3,-15,5,2,'#eaf6eb');box(-2,-14,3,1,'#152c48');
+   box(-4,-9,6,3,'#fff5b0');box(2,-8,1,1,'#fff5b0');box(3,-9,1,3,'#fff5b0');box(-3,-8,1,1,'#312241');
+   if(volleys===7)gleam(6,-16,3,'#ffdf76')
+  }
+  if(!j&&(punches===7||volleys===7)){
    // White leans out of the cab, one paw over the rail.
    box(-2,-21,14,12,'#161932');box(-1,-22,4,4,'#161932');box(8,-22,4,4,'#161932');
    for(const ear of [-1,8]){box(ear,-21,3,5,'#fff9e4');box(ear+1,-20,1,2,'#f5928b')}
@@ -667,6 +800,7 @@ function paint(){
   glow(x,y,17,b.back?'#4effffc9':'#ff5b25d8');oval(x,y,6,6,b.back?'#67fbef':'#ffa644');gleam(x,y,4,'#ffedad')
  }
  paintStarlight(h,t);
+ if(chase)paintTin(t);
  for(const p of motes){ctx.globalAlpha=min(1,p.life*6);box(p.x,p.y,2,2,p.c)}
  ctx.globalAlpha=1;
  if(lit===3){
@@ -688,12 +822,15 @@ function paint(){
    for(let j=0;j<2;j++)for(const d of [-1,1])bar(545+j*7,153+d*5,550+j*7,153,'#fff1ad',2)
  }
  $('mist').querySelector('i').style.transform='scaleX('+(1-h.cd/mistTime)+')';
- const caption=$('cut').querySelector('span'),label=h.star?L('还星','Cast'):h.drawn?L('挥剑','Slash'):L('拔剑','Strike');
+ const bat=canBat();
+ if($('cut').classList.contains('bat')!==bat)$('cut').classList.toggle('bat',bat);
+ const caption=$('cut').querySelector('span'),label=bat?(tin.phase==='ready'?L('发球','Serve'):L('回击','Bat')):h.star?L('还星','Cast'):h.drawn?L('挥剑','Slash'):L('拔剑','Strike');
  if(caption.textContent!==label)caption.textContent=label;
 }
 
 function press(k){
  if(k==='cut'){
+  if(canBat()&&batTin())return;
   if(hero.star)hero.release=.32;
   attackBuffer=.21;
  }
@@ -747,6 +884,9 @@ pointer($('stick'),e=>{stick=e.pointerId;drag(e)},drag,e=>{
 function steer(e){
  if(e.pointerId!==pointId)return;
  const b=screen.getBoundingClientRect(),x=(e.clientX-b.left)*576/b.width+cam,y=(e.clientY-b.top)*324/b.height;
+ if(canBat()&&hypot(x-tin.x,y-tin.y+tin.height+13)<34&&batTin()){
+  pointId=null;aim=null;tracking=false;return
+ }
  const pick=foes.find(f=>f.hp&&abs(f.x-x)<[35,46,58][f.kind]&&y>f.y-[66,77,115][f.kind]&&y<f.y+17);
  tracking=!!pick;aim=pick||{x:clamp(x,46,1820),y:clamp(y,178,300)}
 }
@@ -767,11 +907,11 @@ function frame(now){
  paint();requestAnimationFrame(frame)
 }
 const saved=savedRide();
-start(false,isCup(ticket)&&saved?.finished?null:saved);labels();paint();requestAnimationFrame(frame);
+start(false,(chase||isCup(ticket))&&saved?.finished?null:saved);labels();paint();requestAnimationFrame(frame);
 let departure;
 const signature=()=>[read(rideKey),read('flask.v1')].join('|');
 window.addEventListener('pagehide',()=>{departure=signature()});
 window.addEventListener('pageshow',e=>{
- if(e.persisted&&signature()!==departure){equip(read('flask.v1'));start(false,savedRide());labels()}
+  if(e.persisted&&signature()!==departure){equip(read('flask.v1'));start(false,savedRide());labels()}
 });
 })();
