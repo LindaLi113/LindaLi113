@@ -561,14 +561,30 @@ function hero(w,x,y,t,travel=0,portrait=false){
     rect(X-(size>>1),Y-(size>>1),size,size,c)
    }
   }
-  // Gold pommel and crossguard of a sheathed blade.
-  for(let i=0;i<9;i++)rect(x-12+R(.49*i),top+7+i,4,3,'#191832');
-  for(let i=0;i<7;i++)rect(x-11+R(.49*i),top+8+i,2,1,i%2?'#73596b':'#ceb093');
-  rect(x-12,top+6,4,3,'#231831');rect(x-11,top+6,2,2,'#ffd273');dot(x-11,top+6,'#fff2b7');
-  line(x-12,top+16,x-6,top+13,'#131430');
-  line(x-12,top+15,x-6,top+12,'#f69c3a');
-  line(x-12,top+14,x-6,top+11,'#ffe786');
-  line(x-10,top+15,x-1,top+23,'#29334f')
+  // Scuffed bronze fittings, wrapped grip, and an inset cyan cell.
+  const cell='#47ffef',shell='#121227',brass='#b96d39',amber='#ffcc61';
+  const scan=R(t*8)%19;
+  for(let j=0;j<12;j++){
+   let u=x-9+R(1.5*j),v=top+13+j;
+   rect(u-2,v,5,1,shell);if(j===11)continue;
+   dot(u-1,v,'#3c5b70');dot(u+1,v,j>8?amber:'#8eabbf');
+   dot(u,v,j===10?brass:scan===j?'#ffffff':j>scan?'#238ba4':cell)
+  }
+  for(let j=0;j<9;j++){
+   const u=x-11+R(j*.31),v=top+5+j;
+   rect(u-2,v,5,1,shell);rect(u-1,v,3,1,j%2?'#62342b':'#a4633b');
+   dot(u+1,v,j%2?brass:amber)
+  }
+  rect(x-13,top+3,5,4,shell);rect(x-13,top+4,5,2,brass);
+  rect(x-12,top+3,3,1,amber);rect(x-12,top+4,3,2,'#194959');
+  dot(x-11,top+4,'#ffffff');dot(x-11,top+5,cell);
+  for(let j=0;j<8;j++){
+   let u=x-13+j,v=top+15-R(.57*j);
+   rect(u,v-1,1,4,shell);dot(u,v,amber);dot(u,v+1,brass)
+  }
+  rect(x-11,top+11,5,5,shell);rect(x-10,top+12,3,3,brass);
+  rect(x-10,top+13,3,1,cell);dot(x-9,top+13,'#ffffff');
+  dot(x-12,top+16,cell);
  }
  for(let a of [-1,1]){
   let u=x+(a===1?1:-5),v=y+8+(a===1?hop:0);
@@ -602,11 +618,11 @@ function hero(w,x,y,t,travel=0,portrait=false){
   const n=power();
   if(n){
    const pulse=reduced ? .5 : (1+S(t*3.8))*.5;
-   glow(x-10,top+9,3+n*.56,'#70e9ff',.2+.33*pulse);
-   for(let j=0;j<n;j++)dot(x-10+R((5-j)*.36),top+12-j,j%2?'#fef4bf':'#74faff');
-   if(n>=2){dot(x-11,top+6,'#ceffff');dot(x-10,top+6,'#79dcff')}
+   glow(x-11,top+6,3+n*.56,'#70e9ff',.2+.33*pulse);
+   for(let j=0;j<n;j++)dot(x-10+R((5-j)*.31),top+12-j,j%2?'#fef4bf':'#74faff');
+   if(n>=2){dot(x-11,top+4,'#ceffff');dot(x-11,top+5,'#79dcff')}
    if(n>=4){glow(x,top+15,4,'#ffcb59',.3+pulse*.3);dot(x,top+15,'#fffee0')}
-   if(n===6)sparkle(x-10,top+6,pulse>.72?2:1,'#c9ffff')
+   if(n===6)sparkle(x-11,top+4,pulse>.72?2:1,'#c9ffff')
   }
   for(let a of [-1,1]){
    const u=x+(a===1?2:-6);
