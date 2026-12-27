@@ -1,0 +1,38 @@
+name: Wind the clock
+on:
+  schedule:
+    - cron: '26 20 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/clock.yml', 'clock/*.mjs']
+permissions:
+  contents: write
+concurrency:
+  group: snowbell-calendar
+  cancel-in-progress: false
+jobs:
+  calendar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Read the public calendar
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git fetch -q --no-tags --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git restore --source=FETCH_HEAD -- clock/forge.mjs clock/wind.mjs docs/art/steel.svg
+          node clock/wind.mjs
+      - name: Replace only the calendar when a day changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if cmp -s steel.svg docs/art/steel.svg; then exit 0; fi
+          old=$(git hash-object docs/art/steel.svg)
+          base64 -w0 steel.svg > update.b64
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/docs/art/steel.svg" \
+            -f message='Wind the clock' -f branch=main -f sha="$old" \
+            -F content=@update.b64 --silent
