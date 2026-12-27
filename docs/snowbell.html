@@ -46,6 +46,8 @@ canvas{image-rendering:pixelated;display:block}
 @keyframes blink{50%{opacity:0}}
 .toolbar{gap:12px;margin-top:4px;min-height:34px}
 #talk{padding:5px 10px;border:1px solid #537589;color:#b4ebff;background:#1c3a51;font:700 14px/1.5 var(--mono);box-shadow:0 2px #0e172d}
+#talk{flex:none;min-height:36px}
+#talk.invite{border-color:var(--gold);color:#ffe0a0}
 #talk:hover{color:#fff1c2;border-color:var(--gold)}
 #tip{color:#adc6cd;font-size:14px}
 .mix{display:grid;grid-template-columns:1fr 1fr .74fr;background:linear-gradient(99deg,#59382e,#432b31);gap:24px;padding:17px 22px 21px;border:2px solid var(--edge);border-top:0;box-shadow:inset 0 3px #9e6341,inset 0 -3px #39232c}
@@ -154,7 +156,36 @@ const say=[
  want:[2,5]
 }];
 let turn=0, recipe=[-1,-1], wins=0, outcome='', clue=false, sound=false, audio, sparkle=-10, clock=0, ended=false;
-let second=false;
+let second=false, fourth=false, cup=[-1,-1];
+const validCup=r=>Array.isArray(r)&&r.length===2&&[-1,0,1,2].includes(r[0])&&[-1,3,4,5].includes(r[1]);
+// The last cup is yours. Nothing on this page changes the three guests' scores.
+const sips=[
+ ['多一颗心','One extra heart'],['化雾冷却减半','Mist recharges twice as fast'],['每段路带一颗星出发','Start each leg with a star'],
+ ['还星飞回来，再斩一次','Your star cuts again on its way back'],['还星震晕附近的敌人','Your star stuns nearby foes'],['还星让敌人和落冰慢下来','Casting slows foes and falling ice']
+];
+const afterHours=[
+ ['我捞了半天。白猫把杯子倾了倾，月亮自己游过来了。','I fish for the moon. White tilts the cup. It swims right over.'],
+ ['我晃了晃杯子。吧台底下也响了一声。白猫连忙把尾巴按住。','I shake the cup. A second bell rings under the bar. White sits on his tail.'],
+ ['白猫把一小碟雪推过来。「云要是不够，自己添。」','White slides over a saucer of snow. “In case you run out of cloud.”'],
+ ['喝到一半，月亮卡在松枝上了。我拿剑尖拨了一下。','Halfway down, the moon snags on a pine branch. I give it a nudge with my sword.'],
+ ['杯里叮了一声。门外那片林子，一棵接一棵地响了。','One chime in the cup. Outside, the pines answer, one by one.'],
+ ['银渐层闻了闻。「有松鼠味。它还在上面吗？」','Silver sniffs it. “Smells like squirrel. Is it still up there?”'],
+ ['我把杯子转了半圈。那颗红星绕过月亮，又从另一边冒了出来。','I turn the cup. A red star slips behind the moon and comes out the other side.'],
+ ['叮。窗外少了一颗星。白猫把爪子搭在我手背上。「这回你坐。我洗。」','Ding. One less star outside. White puts a paw on my hand. “Sit. I’ll wash up.”'],
+ ['云散了，杯底全是灯。一万米下的街口，有人在等末班车。','The cloud breaks. Ten kilometres below, someone waits for the last tram.']
+];
+function fourthCup(){
+ const [base,top]=cup,ready=base!==-1&&top!==-1;
+ $('guest').textContent=tr('第四杯 · 给自己','One for the road');
+ $('reply').textContent=ready?tr(...afterHours[3*base+top-3]):tr('白猫把空杯子往我面前一搁。「忙了一晚上。你喝什么？」','White sets a cup in front of me. “You’ve been on your feet all night. What’ll you have?”');
+ $('tip').textContent=cup.map((v,i)=>v<0?(i?tr('选点缀，改变还星招式','Pick a topping for your counter'):tr('选杯底，带去雪径','Choose a base for the ride')):tr(...sips[v])).join(' · ');
+ $('talk').textContent=tr('放回去','Go back');
+ $('blend').textContent=tr('带上路','TO GO');
+ $('recipe').textContent=cup.map(i=>i<0?'···':tag(i)).join(' + ');
+ $('serve').disabled=!ready;
+ $('serve').textContent=tr('骑猫出发 ▸','Ride out ▸');
+ bar.setAttribute('aria-label',tr('白猫给我留了只空杯子。','White saved a cup for me.'));
+}
 const encore=[
  {order:['昨晚梦见自己像松鼠，在松树顶上睡觉，脚底下全是软绵绵的云。帮我把梦倒进杯子里吧。','I dreamed I was a squirrel on a pine tree with soft clouds at my feet. Can you put that dream in a cup?'],
   clue:['松针露，顶上放一朵云。我在法师的口袋里找到了昨晚那颗铃铛。','Pine dew with a cloud. I found last night’s bell in the mage’s pocket.'],
@@ -191,14 +222,14 @@ function ending(){
 }
 const shiftKey='snowbell.shift.v1';
 function saveShift(){
- try{sessionStorage.setItem(shiftKey,JSON.stringify({turn,second,recipe,wins,outcome,clue,ended}))}catch{}
+ try{sessionStorage.setItem(shiftKey,JSON.stringify({turn,second,recipe,wins,outcome,clue,ended,fourth,cup}))}catch{}
 }
 function restoreShift(){
  try{
   const s=JSON.parse(sessionStorage.getItem(shiftKey));
   if(!s||![0,1,2].includes(s.turn)||![s.second,s.clue,s.ended].every(v=>typeof v==='boolean'))return;
   const r=s.recipe;
-  if(!Array.isArray(r)||r.length!==2||![-1,0,1,2].includes(r[0])||![-1,3,4,5].includes(r[1]))return;
+  if(!validCup(r))return;
   if(s.outcome!==''){
    const want=(s.second?encore:say)[s.turn].want;
    if(r.includes(-1)||s.outcome!==['miss','part','win'][r.filter((v,i)=>v===want[i]).length])return;
@@ -206,6 +237,8 @@ function restoreShift(){
   const prior=s.wins-Number(s.outcome==='win');
   if(!Number.isInteger(s.wins)||prior<0||prior>s.turn||s.ended&&(s.turn!==2||!s.outcome))return;
   ({turn,second,recipe,wins,outcome,clue,ended}=s);
+  fourth=ended&&s.fourth===true;
+  cup=validCup(s.cup)?s.cup:[-1,-1];
  }catch{}
 }
 function sync(){
@@ -222,28 +255,35 @@ function sync(){
  $('stars').textContent='★'.repeat(wins)+'☆'.repeat(3-wins);
  $('stars').setAttribute('aria-label',tr('已猜中 '+wins+' 杯',wins+' correct orders'));
  $('reply').textContent=ended?ending():tr(...o[outcome||(clue?'clue':'order')]);
- $('talk').hidden=ended||!!outcome;
- $('talk').textContent=clue?tr('再听一次','Repeat order'):tr('多聊两句','Ask for a hint');
- $('tip').textContent=ended?tr('今晚猜中 '+wins+' 杯，明晚见。',wins+' / 3 correct. See you tomorrow.'):outcome?(outcome==='win'?tr('★ 正中下怀','★ Just right'):outcome==='part'?tr('猜对了一半','One ingredient right'):tr('收到一杯惊喜','A surprise brew')):tr('各选一味，调好就上桌。','Pick a base and a topping.');
+ $('talk').hidden=!ended&&!!outcome;
+ $('talk').classList.toggle('invite',ended&&!fourth);
+ $('talk').textContent=ended?tr('第四杯？','One more?'):clue?tr('再听一次','Repeat order'):tr('多聊两句','Ask for a hint');
+ $('tip').textContent=ended?tr('猜中 '+wins+' 杯。还剩一只干净的杯子。',wins+' / 3 correct. One clean cup left.'):outcome?(outcome==='win'?tr('★ 正中下怀','★ Just right'):outcome==='part'?tr('猜对了一半','One ingredient right'):tr('收到一杯惊喜','A surprise brew')):tr('各选一味，调好就上桌。','Pick a base and a topping.');
  $('base').textContent=tr('01  杯底','01  BASE');$('top').textContent=tr('02  点缀','02  TOPPING');
  $('blend').textContent=ended?tr('打烊','CLOSED'):tr('热饮','HOT DRINK');
- $('mix').classList.toggle('ready',!!outcome);
+ $('mix').classList.toggle('ready',!!outcome&&!fourth);
  bar.setAttribute('aria-label',ended?tr('雪夜里的双猫与法师','Two cats and a mage on a snowy night'):tr('雪夜酒馆里的 ','Snowy tavern with ')+tr(...o.name));
  for(let i=0;i<6;i++){
-  const b=$('i'+i);b.lastElementChild.textContent=tag(i);b.disabled=!!outcome||ended;
-  b.setAttribute('aria-pressed',String(!ended&&recipe.includes(i)));
+  const b=$('i'+i);b.lastElementChild.textContent=tag(i);b.disabled=!fourth&&(!!outcome||ended);
+  b.setAttribute('aria-pressed',String(fourth?cup.includes(i):!ended&&recipe.includes(i)));
  }
  $('recipe').textContent=ended?tr('今夜的星星 ','Stars tonight ')+wins+'/3':recipe.map(i=>i<0?'···':tag(i)).join(' + ');
  $('serve').disabled=!outcome&&recipe.includes(-1)&&!ended;
  $('serve').textContent=ended?tr('再值一班 ↻','Play again ↻'):outcome?(turn<2?tr('下一位 ▸','Next guest ▸'):tr('打烊 ▸','Close up ▸')):tr('上桌 ▸','Serve ▸');
+ if(fourth)fourthCup();
  render();saveShift();
 }
 function pick(i){
- if(outcome||ended)return;
- recipe[i<3?0:1]=i;play([-7,-3,0,5,7,12].slice(i,i+1));sync();
+ if(!fourth&&(outcome||ended))return;
+ const drink=fourth?cup:recipe;
+ drink[i<3?0:1]=i;play([-7,-3,0,5,7,12].slice(i,i+1));sync();
 }
 function serve(){
- if(ended){second=!second;turn=0;wins=0;outcome='';ended=false;clue=false;recipe=[-1,-1];play([0,7]);}
+ if(fourth){
+  if(!cup.includes(-1))location.assign('pass.html?cup='+cup.join(''));
+  return;
+ }
+ if(ended){cup=[-1,-1];second=!second;turn=0;wins=0;outcome='';ended=false;clue=false;recipe=[-1,-1];play([0,7]);}
  else if(outcome){
   if(turn===2){ended=true;play(wins===3?[0,4,7,12,16,19]:[-5,0,4,7]);}
   else{turn++;outcome='';clue=false;recipe=[-1,-1];play([-7,0]);}
@@ -259,7 +299,9 @@ function serve(){
  else $('serve').focus({preventScroll:true});
 }
 $('serve').onclick=serve;
-$('talk').onclick=()=>{clue=!clue;play(clue?[2,7]:[7,2]);sync()};
+$('talk').onclick=()=>{
+ if(ended){fourth=!fourth;play(fourth?[0,7,12]:[7,0]);sync();if(fourth)$('i0').focus({preventScroll:true});return}
+ clue=!clue;play(clue?[2,7]:[7,2]);sync()};
 $('lang').onclick=()=>{zh=!zh;try{sessionStorage.setItem('snowbell.lang',zh?'zh':'en')}catch{};sync()};
 $('sound').onclick=()=>{sound=!sound;play([0,7,12]);sync()};
 document.addEventListener('keydown',e=>{
@@ -538,17 +580,17 @@ function mage(x,t){
  poly([[43,a-12],[49,a-2],[43,a+9],[37,a-2]],'#9dfdfd');poly([[43,a-11],[47,a-2],[43,a+6]],'#3b9edf');glow(43,a,20,mint,.5);star(42,a-4,3,milk);
  ctx.restore()
 }
-function mug(x,y,t){
- const tea=['#ffefc6','#6cf1ba','#f99a4e'][recipe[0]],on=recipe[0]!==-1;
+function mug(x,y,t,drink=recipe){
+ const tea=['#ffefc6','#6cf1ba','#f99a4e'][drink[0]],on=drink[0]!==-1;
  oval(x,y+1,17,3,ink);oval(x,y,16,2,ice);
  edge(x+9,y-13,8,9,'#6b90b2');edge(x+10,y-11,5,5,'#482c37');
  edge(x-10,y-16,21,15,'#397896');box(x-8,y-14,17,12,'#489faa');box(x-7,y-12,2,8,ice);
  oval(x,y-16,11,3,ice);oval(x,y-16,9,2,on?tea:navy);
  star(x+1,y-8,3,gold);
  if(on)for(let i=0;i<2;i++)for(let j=0;j<5;j++){let u=(6*t+j*1.6+i*3)%11;ctx.globalAlpha=(11-u)/16;box(x-6+i*10+2*sin(t+u*.45),y-25-u,2,2,ice);ctx.globalAlpha=1}
- if(recipe[1]===3){oval(x,y-20,5,5,gold);oval(x+2,y-22,4,4,navy)}
- if(recipe[1]===4){oval(x,y-19,4,4,honey);box(x-5,y-17,11,1,gold);box(x-1,y-24,3,2,red)}
- if(recipe[1]===5){oval(x,y-20,5,5,snow);oval(x+5,y-18,4,3,snow);oval(x-4,y-18,4,3,snow)}
+ if(drink[1]===3){oval(x,y-20,5,5,gold);oval(x+2,y-22,4,4,navy)}
+ if(drink[1]===4){oval(x,y-19,4,4,honey);box(x-5,y-17,11,1,gold);box(x-1,y-24,3,2,red)}
+ if(drink[1]===5){oval(x,y-20,5,5,snow);oval(x+5,y-18,4,3,snow);oval(x-4,y-18,4,3,snow)}
 }
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function render(){
@@ -570,7 +612,10 @@ function render(){
   let y=82+R(sin(t*3));edge(102,94,22,3,honey);
   oval(113,y,13,13,ink);oval(113,y,12,12,'#654094');oval(112,y-1,10,10,'#915cdb');glow(113,y+6,18,'#e583ff',.8);star(117,y-4,3,snow);box(105,y-6,2,5,milk)
  }
- if(!ended)mug(turn===2?132:231,101,t);
+ if(fourth){
+  mug(180,104,t,cup);
+  if(cup[0]===2&&cup[1]===4){glow(180,79,17,gold,.52);star(180,74+R(2*sin(t*2)),4,milk)}
+ }else if(!ended)mug(turn===2?132:231,101,t);
  else{
   bell(179,95);star(161,95,2,honey);star(197,95,2,honey);
  }

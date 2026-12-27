@@ -24,12 +24,33 @@ let hero,lit,cam,foes,shots,shards,tracks,motes,snacks,ghosts,mode='play',clock=
 const held=new Set(),touches=new Map();
 let stick=null,aim=null,tracking=false,stickX=0,stickY=0,pointId=-1,attackBuffer=0,parry=0,dashBuffer=0;
 const down=k=>held.has(k)||[...touches.values()].includes(k);
+// A shift drink is optional. Keep its two ingredient numbers for the ride in this tab.
+const ticket=new URLSearchParams(location.search).get('cup');
+const isCup=s=>typeof s==='string'&&/^[012][345]$/.test(s);
+if(isCup(ticket)){
+ write('flask.v1',ticket);
+ history.replaceState(null,'',location.pathname);
+}
+let base,top,mistTime,punches=0;
+function equip(code){
+ [base,top]=isCup(code)?code.split('').map(Number):[-1,-1];
+ mistTime=base===1 ? .63 : 1.26;
+}
+equip(isCup(ticket)?ticket:read('flask.v1'));
+function flaskLabel(){
+ if(base<0)return '';
+ const baseText=[['多一颗心','Extra heart'],['化雾快一倍','Faster mist'],['每段路带一颗星','Star at each stop']][base];
+ const topText=[['还星回旋','Returning star'],['还星震晕','Stunning chime'],['还星减速','Slow time']][top-3];
+ return '✦ '+L(...baseText)+' · '+L(...topText);
+}
 const freshLine=[silver,'断轨那边，三盏灯都灭了。往右走，坐稳。','All three lights went out. Head right. Hold on.'];
 function say(who,cn,en,secs=3){dialog={who,cn,en,until:clock+secs};set('who',L(...who));set('line',L(cn,en))}
 function hints(){
+ if(lit===3&&punches===7)return [silver,'往右过铜门。车票上有三颗星，够两只猫坐了。','Through the brass arch. Three stars. Enough for two cats.'];
  if(lit===3)return [silver,'过前面那道铜门。看，雪上有两行脚印。','Ride through the brass arch. Look at those tracks.'];
+ if(hero.star&&foes.some(e=>e.awake&&e.hp>0))return starHint();
  if(!foes.some(e=>e.awake&&e.hp>0))return lit?[silver,'下一盏在右边。你听，铁轨又响了。','Next lamp to the right. The rails are humming again.']:freshLine;
- if(lit===0)return [silver,'靠近它，拔剑。红光一闪，就把剑横过来。','Ride close and strike. Guard when it flashes red.'];
+ if(lit===0)return [silver,'盾亮金光时点格挡，能接住那颗星。','Tap Guard when the shield turns gold to catch the shot.'];
  if(lit===1)return [silver,'狼要扑了。侧身躲，或者让我化成雾。','When the wolf lunges, sidestep or turn to mist.'];
  return [silver,'躲开雪上的红圈，等它低头再出剑。','Dodge the red circles. Strike when the stag bows.'];
 }
@@ -37,7 +58,11 @@ function hud(){
  set('stage',L(grounds[lit],locales[lit]));
  set('fish',L('鱼干 ','Fish ')+snacks.filter(f=>f.got).length+'/3');
  document.querySelectorAll('.route g path').forEach((p,i)=>{
- p.style.fill=i<lit?'#8cebdc':i===lit?'#9f633f':'#192839';p.style.stroke=i<lit?'#c3fff5':i===lit?'#ffd682':'#856346'
+ // The three lamp diamonds double as the tram ticket.
+ const x=10+i*34,punched=!!(punches&(1<<i));
+ p.setAttribute('d',punched?'M'+x+' 1l3 7 7 3-7 3-3 7-3-7-7-3 7-3z':'M'+x+' 3l8 8-8 8-8-8z');
+ p.style.fill=punched?'#ffda6b':i<lit?'#8cebdc':i===lit?'#9f633f':'#192839';
+ p.style.stroke=punched?'#fff7cd':i<lit?'#c3fff5':i===lit?'#ffd682':'#856346'
  });
  screen.setAttribute('aria-label',L('雪径双星，体力 '+hero.hp+'，点亮 '+lit+' 盏灯','Twin Stars. '+hero.hp+(hero.hp===1?' heart and ':' hearts and ')+lit+(lit===1?' lit lamp.':' lit lamps.')));
 }
@@ -49,7 +74,9 @@ function labels(){
  $('pause').title=L('暂停 / 继续','Pause / Resume');$('pause').setAttribute('aria-label',$('pause').title);
  $('stick').setAttribute('aria-label',L('摇杆移动','Steer'));
  for(const [id,cn,en] of [['cut','拔剑','Strike'],['guard','格挡','Guard'],['mist','化雾','Mist']])$(id).querySelector('span').textContent=L(cn,en);
- set('guide',small.matches?L('摇杆或轻点雪地移动。点敌人追斩，按住剑连击。','Steer or tap snow to ride. Tap a foe to strike. Hold Strike for combos.'):L('方向键或 WASD 移动，按住 J 连斩。也可以点雪地移动，点敌人追斩。','Arrows or WASD to ride. Hold J for a combo. Click snow to move or a foe to attack.'));
+ set($('controls')?'controls':'guide',small.matches?L('点雪地移动，按住剑连斩。盾亮时点格挡接星，再点剑还击。','Tap snow to ride. Hold Strike for combos. Tap Guard on gold, then tap the sword.'):L('方向键移动，按住 J 连斩。盾亮时按 K 接星，再按一次 J 还击。','Arrows to ride. Hold J to slash. Tap K on gold to catch a star, then press J to cast.'));
+ if($('flask'))set('flask',flaskLabel());
+ if($('nightcap'))set('nightcap',base<0?L('雪铃夜班','Night shift'):L('换一杯','Refill'));
  if(dialog){set('who',L(...dialog.who));set('line',L(dialog.cn,dialog.en))}
  hud();overlay()
 }
@@ -60,13 +87,21 @@ function overlay(){
  if(play)return;
  set('head',pause?L('歇会儿','Rest a moment'):won?L('末班车到了','The last tram'):L('雪好厚。','Deep snow.'));
  const ending=snacks.every(f=>f.got)?L('你分了我三条鱼。作为回礼，明天也来接你。','Three fish. I’ll pick you up tomorrow, too.'):paid?L('车费收到了。剩下的那段路，我背你。','Fare paid. I’ll carry you the rest of the way.'):L('没带鱼？记在酒馆的账上吧。','No fish? Put it on the tavern tab.');
- set('note',pause?L('按住剑连斩。迎击时格挡，或化雾穿过敌人。','Hold Strike for combos. Guard at impact or slip through in mist.'):won?L('三盏灯连成一线。断轨上，一列星光驶过。','The lamps align. A train of stars crosses the broken track.')+'\n'+ending:L('银渐层抖了抖毛，把你驮回最近的灯下。','Silver shakes off the snow and carries you back.'));
+ set('note',pause?L('盾亮时格挡，剑上会留一颗星。再按剑还击。红圈里的落冰要躲。','Guard on gold to catch a star. Tap the sword to fire. Dodge falling ice.'):won?L('三盏灯连成一线。断轨上，一列星光驶过。','The lamps align. A train of stars crosses the broken track.')+'\n'+ending:L('银渐层抖了抖毛，把你驮回最近的灯下。','Silver shakes off the snow and carries you back.'));
+ if(won){
+  if(punches===7){
+   set('head',L('白猫 · 末班车司机','White · Tram driver'));
+   set('note',L('驾驶室里伸出一只白爪。「两张票。」','A white paw reaches out of the cab. “Two tickets.”')+'\n'+
+    (snacks.every(f=>f.got)?L('银渐层把第三条鱼干放了上去。白爪缩了回去。','Silver hands over the third fish. The paw withdraws.'):
+     L('我翻了翻空口袋。白爪又伸了出来，塞给我两张票。','I turn out my empty pockets. The paw comes back with two tickets.')));
+  }else set('note',$('note').textContent+'\n'+L('司机捎了句话。每盏灯下都用还星打中一次，就能见上一面。','Hit a foe with a star at each lamp to meet the driver.'));
+ }
  if(won&&guarded>0)set('note',$('note').textContent+'\n'+L('格挡成功 '+guarded+' 次','Blocks · '+guarded));
  set('go',pause?L('接着走','Resume'):won?L('再骑一趟','Ride again'):L('从灯下再战','Retry here'));
 }
 function clearInput(){
  held.clear();touches.clear();pointId=-1;aim=null;tracking=false;stick=null;stickX=stickY=0;
- attackBuffer=dashBuffer=parry=0;$('stick').querySelector('i').style.transform='';
+ attackBuffer=dashBuffer=parry=0;if(hero)hero.release=0;$('stick').querySelector('i').style.transform='';
  document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'));
 }
 function cover(next){
@@ -79,7 +114,7 @@ function spawn(kind,x,y){
 // A checkpoint is a safe stretch of the road, never a frame in the middle of a fight.
 const rideKey='ride.v1';
 function checkpoint(){
- write(rideKey,JSON.stringify({lit,guarded,fish:snacks.map(f=>f.got),finished:mode==='won'}));
+ write(rideKey,JSON.stringify({lit,guarded,punches,fish:snacks.map(f=>f.got),finished:mode==='won'}));
 }
 function savedRide(){
  try{
@@ -92,14 +127,15 @@ function savedRide(){
 }
 function start(retry=false,saved=null){
  if(!retry){
-   lit=saved?.lit??0;guarded=saved?.guarded??0;hearts=5+lit;
+   lit=saved?.lit??0;guarded=saved?.guarded??0;hearts=5+lit+Number(base===0);
+   punches=Number.isInteger(saved?.punches)&&saved.punches>0?saved.punches&((1<<min(3,lit+1))-1):0;
    snacks=[[647,282],[1190,201],[1706,275]].map(([x,y],i)=>({x,y,got:saved?.fish[i]??false}));
    write('paid',snacks.some(f=>f.got)?'yes':'no')
  }
  clock=stop=shake=postFlash=launch=0;tram=-1;
- hero={x:[136,675,1260,1620][lit],y:246,hp:hearts,dir:1,speed:0,pace:0,hurt:0,dash:0,cd:0,block:false,drawn:0,sword:0,window:0,combo:0,hit:new Set(),shine:0};
+ hero={x:[136,675,1260,1620][lit],y:246,hp:hearts,star:base===2&&lit<3,release:0,cast:0,dir:1,speed:0,pace:0,hurt:0,dash:0,cd:0,block:false,drawn:0,sword:0,window:0,combo:0,hit:new Set(),shine:0};
  cam=clamp(hero.x-216,0,1296);
- shots=[];shards=[];ghosts=[];tracks=[];motes=[];
+ shots=[];shards=[];ghosts=[];tracks=[];motes=[];stars=[];ripples=[];slow=snowClock=0;
  foes=[[spawn(0,418,244)],[spawn(1,953,253),spawn(0,1050,206)],[spawn(2,1564,239)],[]][lit];
  say(...(retry?[silver,'刚才那下不算。踩的地方太滑。','That one didn’t count. Slippery patch.']:hints()),5);
  hud();cover(saved?.finished?'won':'play');checkpoint()
@@ -127,27 +163,46 @@ function hurt(from,canGuard=true){
   pop(h.x+h.dir*37,h.y-42,'#afffff',22);ring(988,1479);
   h.x=clamp(h.x-h.dir*(perfect?2:11),48,1820);
   if(from.kind!==undefined){from.act='stun';from.timer=perfect?1.25:.72}
-  if(perfect){say(knight,'格开了。轮到我。','Parried. My turn.',1.3);h.combo=1;h.window=1.21;stop=.055;if(from.kind===2)strike(from,4)}
+  if(perfect){
+   parry=0;h.combo=1;h.window=1.21;stop=.085;
+   if(!h.star){
+    h.star=true;h.release=attackBuffer=0;
+    ring(1319,1976);ripples.push({x:h.x+h.dir*34,y:h.y-36,life:.36,size:42,color:'#ffe18c'});
+    say(...starHint(),3);
+    return 'caught'
+   }
+   if(from.kind===2)strike(from,4)
+  }
   return 'guard'
  }
  h.hurt=1.22;h.hp=max(0,h.hp-(from.kind===2?2:1));h.x=clamp(h.x+sgn(h.x-from.x)*16,48,1820);
  shake=.16;stop=.044;tone(174,49,.3,.085,0,'triangle');pop(h.x,h.y-35,'#ff9476',15);hud();
  if(h.hp<=0){cover('lost');return}
- say(silver,canGuard?'听见齿轮咬合就挡，别硬吃。':'红圈里要落冰了，快走！',canGuard?'Guard when the gears click.':'Ice is falling. Get out of the ring!',2)
+ say(silver,canGuard?'别急。等盾亮金光，再按格挡。':'红圈里要落冰了，快走！',canGuard?'Wait for the gold shield, then tap Guard.':'Ice is falling. Get out of the ring!',2)
 }
 function winPost(){
- lit++;hearts++;checkpoint();hero.hp=hearts;hero.shine=.54;postFlash=1.2;
+ lit++;hearts++;checkpoint();hero.hp=hearts;
+ // Let a crescent finish its return, without striking a new group.
+ if(top===3)for(const s of stars){s.back=true;s.spent=true}
+ else stars=[];
+ hero.release=0;
+ if(base===2)hero.star=true;
+ if(lit===3){hero.star=false;slow=0}
+ hero.shine=.54;postFlash=1.2;
  shots=[];shards=[];aim=null;tracking=false;ring(493,659,831,987);
  pop(posts[lit-1],136,'#ffdf89',40,88,70);hud();
  say(...[[silver,'亮了。剑柄也热起来了。下一盏，往右。','One light. The hilt is warm. Next one’s east.'],[knight,'听见了。是末班车的汽笛。往右走。','That was the last tram’s whistle. Keep riding east.'],[silver,'最后一盏。往右，去那道铜拱门。','All three. Ride right to the brass arch.']][lit-1],4);
  launch=1.2
 }
-function strike(e,damage){
+function strike(e,damage,star=false){
  if(e.hp<=0)return;
- if(e.kind===2&&e.act==='wind'&&sgn(hero.x-e.x)===e.dir){
+ if(!star&&e.kind===2&&e.act==='wind'&&sgn(hero.x-e.x)===e.dir){
   pop(e.x+e.dir*20,e.y-53,'#acdeff',9);tone(1174,659,.25,.04);
   say(silver,'角上有护甲。让它扑空，或及时格挡。','Armored antlers. Dodge or parry the charge.',1.7);
   return
+ }
+ if(star&&lit<3&&!(punches&(1<<lit))){
+  punches|=1<<lit;checkpoint();hud();ring(659,831,988);
  }
  e.hp=max(0,e.hp-damage);e.hurt=.15;hero.shine=.2;
  pop(e.x,e.y-(e.kind===2?51:32),'#ffe794',15,120);shake=.064;stop=.038;
@@ -156,6 +211,75 @@ function strike(e,damage){
   pop(e.x,e.y-30,'#ffb461',34,130);tone(216,54,.52,.076,0,'triangle');
   if(foes.every(i=>!i.hp))winPost()
  }
+}
+// A fresh press releases a caught star. Holding Strike keeps doing ordinary combos.
+let stars=[],ripples=[],slow=0,snowClock=0;
+function starHint(){
+ return small.matches?[silver,'接住了。再点一下剑，还给它！','Got it. Tap the sword to send it back!']:[silver,'星挂在剑上了。再按 J，还给它！','A star on the blade. Press J to send it back!']
+}
+function castStar(h){
+ const foe=target();
+ if(!foe||!foe.awake)return;
+ h.star=false;h.release=attackBuffer=parry=0;
+ h.dir=sgn(foe.x-h.x);h.combo=2;h.length=h.sword=h.cast=.38;h.drawn=4;
+ h.hit.clear();h.window=0;
+ const dx=foe.x-h.x,dy=foe.y-h.y,d=max(1,hypot(dx,dy)),speed=440;
+ const color=top===4?'#ffbf60':top===5?'#a8cdff':'#69fff0';
+ stars.push({x:h.x,y:h.y,vx:dx/d*speed,vy:dy/d*speed,range:max(210,d+65),age:0,back:false,color,hit:new Set()});
+ if(top===5)slow=2.25;
+ tone(630,1580,.22,.06);pop(h.x,h.y-35,color,12);
+ say(knight,...(top===3?['去。……回来！','Go. Wait. Come back!']:top===4?['借过。','Coming through.']:top===5?['看。雪停在半空了。','Look. The snow’s hanging in the air.']:['还你。','Yours.']),1.35)
+}
+function flyStars(dt){
+ for(const pulse of ripples)pulse.life-=dt;
+ ripples=ripples.filter(p=>p.life>0);
+ for(const s of stars){
+  s.age+=dt;
+  if(s.back){
+   const dx=hero.x-s.x,dy=hero.y-s.y,d=hypot(dx,dy);
+   if(d<18){s.done=true;ring(988);pop(s.x,s.y-35,s.color,6);continue}
+   s.vx=dx/d*540;s.vy=dy/d*540
+  }
+  s.x+=s.vx*dt;s.y+=s.vy*dt;s.range-=440*dt;
+  for(const e of foes){
+   if(s.spent||e.hp<=0||s.hit.has(e)||abs(s.x-e.x)>30+e.kind*7||abs(s.y-e.y)>33+e.kind*6)continue;
+   s.hit.add(e);
+   if(top===4){
+    ring(523,784,1047);s.done=true;
+    ripples.push({x:e.x,y:e.y-32,life:.36,size:138,color:s.color});
+    for(const v of foes)if(v.hp>0&&hypot(v.x-e.x,v.y-e.y)<138){
+     v.act='stun';v.timer=1.4;strike(v,5,true)
+    }
+    break
+   }
+   strike(e,top===3?4:6,true);
+   ripples.push({x:e.x,y:e.y-32,life:.36,size:37,color:s.color})
+  }
+  if(!s.back&&s.range<=0){
+   if(top===3){s.hit.clear();s.back=true;tone(1380,520,.32,.035)}
+   else s.done=true
+  }
+ }
+ stars=stars.filter(s=>!s.done&&s.age<2.6)
+}
+// The same contact distances as hurt() and weather(), with a short preview for touch.
+function inReach(){
+ const h=hero;
+ if(mode!=='play'||h.dash||h.hurt||h.cast||lit===3)return false;
+ const ahead=slow>0 ? .10 : .275;
+ if(shots.some(b=>{
+  if(b.back)return false;
+  const time=clamp(((h.x-b.x)*b.u+(h.y-b.y)*b.v)/(188*188),0,ahead);
+  return abs(b.x+b.u*time-h.x)<32&&abs(b.y+b.v*time-h.y)<22
+ }))return true;
+ return foes.some(e=>{
+  if(!e.hp||e.hit||(e.act!=='wind'&&e.act!=='rush'))return false;
+  if(!e.kind)return e.timer+max(0,hypot(h.x-e.x,h.y-e.y)-28)/188<ahead;
+  const stag=e.kind===2,dx=(h.x-e.x)*e.dir;
+  if(dx< -21||abs(h.y-e.y)>=(stag?35:29))return false;
+  const eta=(e.act==='wind'?max(0,e.timer):0)+max(0,dx-(stag?92:57))/(stag?395:413);
+  return eta<ahead
+ })
 }
 function attack(){
  let h=hero,e=target();
@@ -179,11 +303,12 @@ function movement(){
 
 function ride(dt){
  const h=hero, [dx,dy]=movement(), ox=h.x,oy=h.y;
- for(let k of ['hurt','cd','dash','sword','drawn','window','shine'])h[k]=max(0,h[k]-dt);
- h.block=down('guard')||parry>.075;
+ for(let k of ['hurt','cd','dash','sword','drawn','window','shine','cast','release'])h[k]=max(0,h[k]-dt);
+ if(h.star&&h.release>0&&!h.dash&&!dashBuffer)castStar(h);
+ h.block=!h.cast&&(down('guard')||parry>0);
  if(h.block){h.drawn=4;h.sword=0}
  if(dashBuffer>0&&!h.cd){
-   h.dash=.235;h.cd=1.26;
+   h.dash=.235;h.cd=mistTime;
    h.dx=abs(dx)+abs(dy)>.15?dx:h.dir;h.dy=dy;
    if(dx)h.dir=sgn(dx);h.sword=0;dashBuffer=0;tone(670,98,.31,.05,0,'triangle');pop(h.x,h.y-25,'#a0faff',26)
  }
@@ -198,7 +323,7 @@ function ride(dt){
   if(h.sword){
    const f=1-h.sword/h.length;
    if(f>.14&&f<.32)h.x+=h.dir*dt*76;
-   if(f>.16&&f<.72)for(const e of foes){
+   if(!h.cast&&f>.16&&f<.72)for(const e of foes){
     const x=(e.x-h.x)*h.dir;
     if(!e.hp||h.hit.has(e)||x< -17||x>98+8*e.kind||abs(e.y-h.y)>38+5*e.kind)continue;
     h.hit.add(e);strike(e,(h.combo===2?3:1)+(lit>0?1:0))
@@ -273,7 +398,7 @@ function enemy(e,dt){
   e.x+=e.dir*dt*(k===2?395:413);e.v=1;
   if(!quiet.matches)pop(e.x-e.dir*28,e.y-1,'#d3f7ff',1,29);
   if(!e.hit&&abs(h.x-e.x-e.dir*(k===2?33:18))<(k===2?59:39)&&abs(dy)<(k===2?35:29)){
-    e.hit=true;hurt(e)
+    e.hit=true;hurt(e);if(!e.hp)return
   }
   if(e.timer<=0){e.act='rest';e.timer=k===1?.58:.81}
  }else if(e.timer<=0){e.act='approach';e.delay=.3}
@@ -287,12 +412,14 @@ function weather(dt){
    const enemy=target();
    if(!enemy){b.life=0;continue}
    const d=hypot(enemy.x-b.x,enemy.y-b.y);
-   if(d<26){b.life=0;strike(enemy,3);continue}
+   if(d<26){b.life=0;strike(enemy,b.damage);continue}
    b.u=(enemy.x-b.x)*336/d;b.v=(enemy.y-b.y)*336/d
   }else if(abs(b.x-h.x)<32&&abs(b.y-h.y)<22){
    if(h.dash){b.life=0;continue}
    const cut=h.sword>h.length*.23&&h.sword<h.length*.85;
-   if(cut||hurt(b)==='guard'){
+   const result=cut?'cut':hurt(b);
+   if(cut||result==='guard'){
+    b.damage=cut||h.star?3:1;
     b.back=true;b.life=1.6;b.u*=-1;b.v*=-1;ring(1150);pop(b.x,b.y-35,'#a3fff0',12)
    }else b.life=0
   }
@@ -322,8 +449,13 @@ function tick(dt){
   if(tram>(quiet.matches?.9:3.48)){cover('won');checkpoint();ring(784,1175)}
  }else ride(dt);
  if(mode!=='play')return;
- for(const e of foes){enemy(e,dt);if(mode!=='play')return}
- weather(dt);
+ flyStars(dt);
+ slow=max(0,slow-dt);snowClock+=slow>0 ? dt*.12 : dt;
+ // Stretch the telegraph until the player commits. The rider keeps full control.
+ const focus=!hero.block&&inReach();
+ const enemyDt=dt*(slow>0 ? .36 : 1)*(focus ? .58 : 1);
+ for(const e of foes){enemy(e,enemyDt);if(mode!=='play')return}
+ weather(enemyDt);
  for(const list of [ghosts,tracks,motes])for(let k=list.length-1;k>=0;k--){
   const v=list[k];v.life-=dt;if(v.life<=0){list.splice(k,1);continue}
   if(v.gravity!==undefined){v.x+=v.u*dt;v.y+=v.v*dt;v.v+=v.gravity*dt}
@@ -434,6 +566,15 @@ function nightTrain(){
   box(-11,-12,20,2,'#fff1c6');box(-12,-3,24,1,'#ffd37e');
   for(let w=-10;w<10;w+=5)box(w,-9,4,4,'#fff8a8');
   for(let w of [-9,7])box(w,-1,4,2,'#182435');
+  if(!j&&punches===7){
+   // White leans out of the cab, one paw over the rail.
+   box(-2,-21,14,12,'#161932');box(-1,-22,4,4,'#161932');box(8,-22,4,4,'#161932');
+   for(const ear of [-1,8]){box(ear,-21,3,5,'#fff9e4');box(ear+1,-20,1,2,'#f5928b')}
+   box(-1,-18,12,8,'#fff9e4');box(0,-19,9,2,'#fff9e4');
+   box(2,-16,2,3,'#20839f');box(8,-16,2,3,'#397958');box(5,-14,2,1,'#da7168');
+   box(0,-11,10,2,'#d54448');box(-5,-12,6,2,'#c03140');box(5,-10,2,2,'#ffda6b');
+   box(10,-11,4,4,'#161932');box(11,-11,3,3,'#fff9e4')
+  }
   if(!j){glow(14,-5,23,'#fff7bdba');gleam(13,-5,4,'#fffddb')}
   if(j===4)box(-16,-6,3,2,'#ff7657');
   ctx.restore()
@@ -444,6 +585,48 @@ function heart(x,y,full){
  for(const [i,row] of ['01100110','11111111','11111111','01111110','00111100','00011000'].entries())
  for(let j=0;j<8;j++)if(row[j]==='1')box(x+j*2,y+i*2,2,2,full&&i>3?'#c14450':c);
  if(full)box(x+2,y+2,4,2,'#ffdfad')
+}
+function paintStarlight(h,t){
+ const now=inReach();
+ if($('guard').classList.contains('now')!==now){
+  $('guard').classList.toggle('now',now);
+  if(now)tone(740,990,.13,.045);
+ }
+ if($('cut').classList.contains('primed')!==h.star)$('cut').classList.toggle('primed',h.star);
+ if(now){
+  const x=h.x,y=h.y-94;
+  glow(x,y,16,'#ffb73e8a');
+  for(let j=-1;j<=1;j+=2)for(let k=0;k<2;k++){
+   bar(x+j*9,y-6+k,x,y-2+k,'#ffe59a',2);
+   bar(x+j*9,y-6+k,x+j*7,y+4+k,'#ffe59a',2);
+   bar(x+j*7,y+4+k,x,y+10+k,'#ffe59a',2)
+  }
+ }
+ if(h.star){
+  const x=h.x+36*h.dir,y=h.y-61+(quiet.matches?0:sin(t*5)*3);
+  glow(x,y,20,'#52ffe59e');gleam(x,y,10,'#79fff4');gleam(x,y,6,'#fffac7');
+  for(const d of [-1,1])for(const j of [-1,1])bar(x+d*2,y+j*2,x+d*4,y+j*4,'#ffdd83',2)
+ }
+ for(const s of stars){
+  const x=s.x,y=s.y-32,a=Math.atan2(s.vy,s.vx),c=cos(a),v=sin(a);
+  glow(x,y,26,s.color+'a0');
+  for(let j=-1;j<=1;j++){
+   const tail=quiet.matches?7:42-9*abs(j);
+   bar(x-j*v*6,y+j*c*6,x-c*tail-j*v*6,y-v*tail+j*c*6,s.color,j?1:3)
+  }
+  for(let j=-13;j<=13;j++){
+   const k=j*j*.095;
+   box(x-v*j-c*k,y+c*j-v*k,3,3,s.color);
+  }
+  gleam(x,y,8,'#fffbd6')
+ }
+ for(const p of ripples){
+  const a=1-p.life/.36,radius=p.size*(1-(1-a)**2);
+  ctx.globalAlpha=1-a;
+  oval(p.x,p.y,radius,radius*.68,p.color,2);
+  oval(p.x,p.y,radius*.84,radius*.57,'#fff6c7',1)
+ }
+ ctx.globalAlpha=1;
 }
 function paint(){
  const t=clock,h=hero,moving=!quiet.matches;
@@ -483,6 +666,7 @@ function paint(){
   const x=b.x,y=b.y-32;bar(x,y,x-b.u*.088,y-b.v*.088,b.back?'#47e6ef':'#f47138',3);
   glow(x,y,17,b.back?'#4effffc9':'#ff5b25d8');oval(x,y,6,6,b.back?'#67fbef':'#ffa644');gleam(x,y,4,'#ffedad')
  }
+ paintStarlight(h,t);
  for(const p of motes){ctx.globalAlpha=min(1,p.life*6);box(p.x,p.y,2,2,p.c)}
  ctx.globalAlpha=1;
  if(lit===3){
@@ -490,8 +674,11 @@ function paint(){
   gleam(1806,142,9+sin(t*3)*2,'#9bfff5')
  }
  ctx.restore();
+ if(slow>0){
+  box(0,0,576,324,'#7fafff15');box(0,322,576*slow/2.25,2,'#c5ecff')
+ }
  if(moving)for(let i=0;i<99;i++){
-  const n=i%3+1,x=((i*113+t*(5+n)+7*sin(t+i)-cam*n*.31)%580+580)%580,y=(i*167+t*(7+n*7))%327;
+  const n=i%3+1,x=((i*113+snowClock*(5+n)+7*sin(snowClock+i)-cam*n*.31)%580+580)%580,y=(i*167+snowClock*(7+n*7))%327;
   box(x,y,n===3?2:1,n===3?2:1,['','#def6ff99','#cce9ffa1','#ffffffb8'][n])
  }
  if(tram>=0)nightTrain();
@@ -500,14 +687,17 @@ function paint(){
  if(lit<3&&posts[lit]>cam+570){
    for(let j=0;j<2;j++)for(const d of [-1,1])bar(545+j*7,153+d*5,550+j*7,153,'#fff1ad',2)
  }
- $('mist').querySelector('i').style.transform='scaleX('+(1-h.cd/1.26)+')';
- const caption=$('cut').querySelector('span'),label=h.drawn?L('挥剑','Slash'):L('拔剑','Strike');
+ $('mist').querySelector('i').style.transform='scaleX('+(1-h.cd/mistTime)+')';
+ const caption=$('cut').querySelector('span'),label=h.star?L('还星','Cast'):h.drawn?L('挥剑','Slash'):L('拔剑','Strike');
  if(caption.textContent!==label)caption.textContent=label;
 }
 
 function press(k){
- if(k==='cut')attackBuffer=.21;
- if(k==='guard')parry=.32;
+ if(k==='cut'){
+  if(hero.star)hero.release=.32;
+  attackBuffer=.21;
+ }
+ if(k==='guard')parry=.34;
  if(k==='mist')dashBuffer=.14
 }
 const keys={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',arrowdown:'down',s:'down',j:'cut',' ':'cut',k:'guard',shift:'mist',l:'mist'};
@@ -576,10 +766,12 @@ function frame(now){
  while(debt>=1/120){if(mode==='play')tick(1/120);debt-=1/120}
  paint();requestAnimationFrame(frame)
 }
-start(false,savedRide());labels();paint();requestAnimationFrame(frame);
+const saved=savedRide();
+start(false,isCup(ticket)&&saved?.finished?null:saved);labels();paint();requestAnimationFrame(frame);
 let departure;
-window.addEventListener('pagehide',()=>{departure=read(rideKey)});
+const signature=()=>[read(rideKey),read('flask.v1')].join('|');
+window.addEventListener('pagehide',()=>{departure=signature()});
 window.addEventListener('pageshow',e=>{
- if(e.persisted&&read(rideKey)!==departure)start(false,savedRide());
+ if(e.persisted&&signature()!==departure){equip(read('flask.v1'));start(false,savedRide());labels()}
 });
 })();

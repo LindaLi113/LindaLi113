@@ -37,10 +37,15 @@ figure>i:nth-of-type(2){right:0;left:auto;transform:rotate(90deg)}figure>i:nth-o
 .talk div{display:flex;gap:12px;align-items:center}.talk b{color:var(--gold);font-weight:600;white-space:nowrap}.talk small{letter-spacing:1px;white-space:nowrap;font-size:14px}
 .deck{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
 #guide{color:var(--dim);font-size:13px;max-width:44%;margin:0}
+#flask:not(:empty){display:block;margin-top:3px}
 .group button{height:56px;position:relative;padding:10px 14px;min-width:84px;touch-action:none;overflow:hidden;font-weight:650}
 .group svg{width:24px;height:24px;pointer-events:none;flex:none}
 #cut{color:#fff0b3;background:linear-gradient(#714932,#4a3129);border-color:#bd8954;box-shadow:inset 0 2px #a4784d,inset 0 -4px #291c21,0 2px #060d16}
 #cut.held{background:#925c33}
+#cut.primed{background:#163c4a;border-color:#9ef7df;color:#faffee;box-shadow:inset 0 2px #42b7ac,inset 0 -4px #0c2434,0 0 12px #6debf164}
+#guard.now{border-color:#ffdc83;color:#ffefa3;box-shadow:inset 0 0 14px #d68832,0 0 10px #ffa54f7a}
+#nightcap{color:#9ee4dc}
+#flask{color:var(--gold);font-size:inherit}
 #guard,#mist{color:var(--mint)}
 #mist i{position:absolute;left:0;bottom:1px;width:100%;height:3px;background:var(--mint);transform-origin:left;pointer-events:none}
 kbd{font:12px var(--mono);opacity:.78;border:1px solid #ffffff53;padding:1px 4px}
@@ -48,7 +53,11 @@ kbd{font:12px var(--mono);opacity:.78;border:1px solid #ffffff53;padding:1px 4px
 #stick span{position:absolute;inset:0;display:flex;justify-content:center;font-size:10px;pointer-events:none}
 #stick span:nth-child(2){transform:rotate(90deg)}#stick span:nth-child(3){transform:rotate(180deg)}#stick span:nth-child(4){transform:rotate(270deg)}
 #stick i{width:37%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 32%,#679ca0,#293e50 67%);border:2px solid #dab07b;box-shadow:0 3px 0 #122230;pointer-events:none}
-#veil{position:absolute;inset:0;background:#04101eca;display:grid;place-items:center;z-index:2;overflow:auto}
+#veil{position:absolute;inset:0;background:#04101eca;display:grid;place-items:safe center;z-index:2;overflow:auto}
+@media(max-width:480px),(max-height:440px){
+ #veil{position:fixed;z-index:5;padding:6px;background:#04101ebd}
+ article div{gap:6px}
+}
 [hidden]{display:none!important}
 article{width:min(94%,415px);background:#142537;border:1px solid #dfa85e;box-shadow:0 0 0 4px #19202c,0 0 0 5px #74553d;padding:18px;text-align:center;margin:12px auto}
 article h2{font:700 23px/1.2 Georgia,SimSun,serif;color:var(--gold);margin:0 0 10px}article p{white-space:pre-line;margin:10px 0 16px}
@@ -87,12 +96,12 @@ article div{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 </section>
 <figure>
 <canvas id="road" tabindex="0" width="576" height="324" aria-label="雪径双星" aria-describedby="guide"></canvas><i></i><i></i><i></i><i></i>
-<div hidden id="veil"><article role="dialog" aria-labelledby="head"><h2 id="head"></h2><p id="note"></p><div><button id="go"></button><a class="pick" id="home" href="index.html?ride=silver">回酒馆</a></div></article></div>
+<div hidden id="veil"><article role="dialog" aria-labelledby="head"><h2 id="head"></h2><p id="note"></p><div><button id="go"></button><a class="pick" id="home" href="index.html?ride=silver">回酒馆</a><a class="pick" id="nightcap" href="snowbell.html"></a></div></article></div>
 </figure>
 <div class="talk"><div role="status"><b id="who">银渐层</b><span id="line"></span></div><small id="fish"></small></div>
 <div class="deck">
 <button id="stick" aria-label="移动"><span>▲</span><span>▲</span><span>▲</span><span>▲</span><i></i></button>
-<p id="guide"></p>
+<p id="guide"><span id="controls"></span> <span id="flask"></span></p>
 <div class="group">
 <button id="guard"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#528eaf" stroke="#b6edff" stroke-width="2" d="M3 5l9-3 9 3v8l-4 6-5 3-6-4-3-5z"/><path fill="#daffff" d="M11 4h2v15h-2zM7 9h10v2H7z"/></svg><span></span><kbd>K</kbd></button>
 <button id="mist"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="#91eadd" stroke-width="2" fill="none" d="M1 9h13c6 0 3-9-1-5M5 14h14c4 0 4-6 0-6M2 19h10c5 0 3-4 3-4"/></svg><span></span><kbd>⇧</kbd><i></i></button>
@@ -101,6 +110,6 @@ article div{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 </div>
 <noscript>请开启 JavaScript 骑猫出发。</noscript>
 </main>
-<script src="passland.js"></script><script src="rider.js"></script><script src="sentinels.js"></script><script src="frost.js"></script>
+<script src="passland.js"></script><script src="rider.js"></script><script src="sentinels.js"></script><script src="frost.js?v=starlight-1"></script>
 </body>
 </html>
