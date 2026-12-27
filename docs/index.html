@@ -635,10 +635,14 @@ function say(which){
   if(which!=='drift')ask('挪个窝','Change seats','mist')
  }
  if(actor!=='knight'&&met.size===3&&!which.startsWith('tin'))ask('去树下合影','Group photo','tree');
- $('speaker').textContent=title(actor);$('speech').textContent=line;$('choices').replaceChildren();portrait($('face'),who,1.35);
+ const replies=$('choices'),active=document.activeElement;
+ const followFocus=replies.contains(active)&&active.matches(':focus-visible');
+ $('speaker').textContent=title(actor);$('speech').textContent=line;replies.replaceChildren();portrait($('face'),who,1.35);
  for(const [label,k] of choices){
-  let b=document.createElement('button');b.textContent=label;b.dataset.reply=k;b.onclick=()=>{chime(740);if(k==='lift')go('lift');else if(k==='off')dismount();else if(k==='mist')switchSeat(true);else if(k==='snap')snap();else if(zones[k]||k==='vision')go(k);else say(k)};$('choices').append(b)
+  let b=document.createElement('button');b.textContent=label;b.dataset.reply=k;b.onclick=()=>{chime(740);if(k==='lift')go('lift');else if(k==='off')dismount();else if(k==='mist')switchSeat(true);else if(k==='snap')snap();else if(zones[k]||k==='vision')go(k);else say(k)};replies.append(b)
  }
+ // Keep keyboard players in the conversation until there are no replies left.
+ if(followFocus)(replies.firstElementChild||floor).focus({preventScroll:true})
 }
 function snap(){
  if(met.size!==3)return;say('photo');chime(988);$('photo').src='art/wisp.gif';$('taken').textContent='Snowbell Tavern';
