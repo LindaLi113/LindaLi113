@@ -1,10 +1,13 @@
-<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/wisp-lite.gif?v=45592ce" alt="雪铃酒馆。剑刃泛着蓝光，黑猫捧杯，白猫舔鼻子，银渐层不见了，笑脸还在。过一会儿，窗外多了个爪印。点击走进酒馆。"></a>
+<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/wisp-lite.gif?v=45592ce" alt="Enter Snowbell Tavern. Antares warms both paws around a mug. White Cat licks its nose. Silver vanishes, leaving a grin and, a little later, a paw print outside the window."></a>
 
 <h2 align="center">Antares</h2>
 
-<p align="center">上回过山口，剑刃崩了三处。<br>这回只拔了一次剑。猫罐头的拉环断了。</p>
+<p align="center"><b>GM</b>　You draw your sword.<br>
+<b>Me</b>　I said I was taking a short rest.<br>
+<b>White Cat</b>　The ring pull snapped off the sardine tin.<br>
+<b>Me</b>　I draw my sword.</p>
 
-<p align="center"><a href="https://lindali113.github.io/LindaLi113/">推门进酒馆</a>　·　<a href="https://lindali113.github.io/LindaLi113/orrery.html">星夜邮局</a>　·　<a href="https://lindali113.github.io/LindaLi113/twinstars.html">佩剑出门</a></p>
+<p align="center"><a href="https://lindali113.github.io/LindaLi113/">Enter the tavern</a>　·　<a href="https://lindali113.github.io/LindaLi113/orrery.html">Night Post</a>　·　<a href="https://lindali113.github.io/LindaLi113/twinstars.html">Cross the pass</a></p>
 
 ---
 
@@ -14,18 +17,22 @@
 <a href="https://lindali113.github.io/LindaLi113/field.html#vision"><img width="32%" src="https://lindali113.github.io/LindaLi113/art/vision.gif" alt="Multimodal language models. Clear the frost on the white cat’s postcard."></a>
 </p>
 
-*Will the rain stop?* 我在窗上写下这句话。在 [Transformer 解码器的注意力图里](https://lindali113.github.io/LindaLi113/field.html#attention)，*rain* 还看不见 *stop*。
+[Transformer attention](https://lindali113.github.io/LindaLi113/field.html#attention)　*Will the rain stop?*<br>
+The GM puts a thumb over *stop?* “You’re playing *rain*. No peeking.”
 
-等雨停的工夫，我把[大语言模型的采样器](https://lindali113.github.io/LindaLi113/field.html#tokens)接上了八音盒。温度拧到最低，白猫听了两遍就会唱了。
+~~I~~ We wired the [LLM sampler](https://lindali113.github.io/LindaLi113/field.html#tokens) to a music box. Turn the temperature all the way down.<br>
+Two notes in, White Cat’s already singing along.
 
-[给多模态大模型出道题](https://lindali113.github.io/LindaLi113/field.html#vision)　「这只猫是异瞳吗？」霜里只露出一只蓝眼睛。换我来答，得先借你袖子一用。
+[Multimodal LLMs](https://lindali113.github.io/LindaLi113/field.html#vision)　Two postcards, both frosted over. One blue eye showing on each.<br>
+“The other eye’s green. I know this cat.”<br>
+“On both cards?”
 
-<a href="https://lindali113.github.io/LindaLi113/field.html#gan"><img align="right" width="25%" src="https://lindali113.github.io/LindaLi113/art/duel.gif" alt="一维 GAN 的生成器和判别器轮流训练"></a>
+<a href="https://lindali113.github.io/LindaLi113/field.html#gan"><img align="right" width="25%" src="https://lindali113.github.io/LindaLi113/art/duel.gif" alt="A generator and a discriminator take turns training in a one-dimensional GAN."></a>
 
-#### 隔壁桌
+#### At the next table
 
-[GAN](https://lindali113.github.io/LindaLi113/field.html#gan)　一个铸币，一个验钱。<br>
-我掏了一枚付茶钱。验钱的把它退了回来。
+[GAN](https://lindali113.github.io/LindaLi113/field.html#gan)　One makes fake coins. The other learns to spot them.<br>
+We’re on our third pot of tea. I’ve paid for all three.
 
 <br clear="right">
 
@@ -34,13 +41,13 @@
 <p align="center">
 <a href="https://lindali113.github.io/LindaLi113/snowbell.html"><img width="30%" src="https://lindali113.github.io/LindaLi113/art/bellcat.gif" alt="Snowbell. Take the evening shift at the bar."></a>
 &nbsp;&nbsp;
-<a href="https://lindali113.github.io/LindaLi113/twinstars.html"><img width="30%" src="https://lindali113.github.io/LindaLi113/art/orbcat.gif" alt="Twin Stars. Solve three puzzles in the snowy forest."></a>
+<a href="https://lindali113.github.io/LindaLi113/twinstars.html"><img width="30%" src="https://lindali113.github.io/LindaLi113/art/orbcat.gif" alt="Twin Stars. Explore the snowy forest."></a>
 </p>
 
-<p align="center"><a href="https://lindali113.github.io/LindaLi113/snowbell.html">雪铃夜班 · Snowbell</a>　 / 　<a href="https://lindali113.github.io/LindaLi113/twinstars.html">雪径双星 · Twin Stars</a></p>
+<p align="center"><a href="https://lindali113.github.io/LindaLi113/snowbell.html">Snowbell · Take the night shift</a>　 / 　<a href="https://lindali113.github.io/LindaLi113/twinstars.html">Twin Stars · Head into the snow</a></p>
 
-<p align="center"><sub>星盘上有五封信。收齐了，点点白猫。走累了，找银渐层捎一程。</sub></p>
+<p align="center"><sub>Five letters on the dial. Once you’ve got them all, tap White Cat.<br>For a ride through the pass, ask Silver. The fare is one fish.</sub></p>
 
-<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/boardwalk.gif" alt="机器狗追着白猫的红骰子跑过木栈道，沿栈道返回酒馆"></a>
+<a href="https://lindali113.github.io/LindaLi113/"><img width="100%" src="https://lindali113.github.io/LindaLi113/art/boardwalk.gif" alt="A robot dog chases White Cat’s red die down the boardwalk. Follow the dog back to the tavern."></a>
 
-<img width="100%" src="./docs/art/steel.svg" alt="过去一年的公开贡献日历。剑穿过日期，经过有贡献的格子时擦出一点星火。">
+<img width="100%" src="./docs/art/steel.svg" alt="A sword crosses the past year’s public contributions. A spark flies on each active day.">

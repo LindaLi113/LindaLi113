@@ -526,7 +526,7 @@ if(rideHome){
  history.replaceState(null,'',location.pathname);
 }
 function title(k){
- return {knight:tr('Antares · 猫剑士','Antares · Cat Knight'),white:tr('白猫','White cat'),silver:tr('银渐层','Silver cat'),mars:'Mars',desk:tr('星夜邮局','Night Post'),tree:tr('圣诞树','Fir tree'),door:tr('雪径双星','Twin Stars'),bar:tr('雪铃夜班','Snowbell'),knot:tr('中国结','Red knot'),sky:tr('心宿二','Antares')}[k]
+ return {knight:tr('Antares · 猫剑士','Antares · Cat Knight'),white:tr('白猫','White Cat'),silver:tr('银渐层','Silver'),mars:'Mars',desk:tr('星夜邮局','Night Post'),tree:tr('圣诞树','Fir tree'),door:tr('雪径双星','Twin Stars'),bar:tr('雪铃夜班','Snowbell'),knot:tr('中国结','Red knot'),sky:tr('心宿二','Antares')}[k]
 }
 const icon=path=>'<svg aria-hidden="true" viewBox="0 0 20 20"><path fill-rule="evenodd" d="'+path+'"/></svg>';
 for(const [id,[x,y,w,h]] of Object.entries(zones)){
@@ -556,6 +556,7 @@ function render(){
  $('count').textContent=met.size+' / 3';$('camera').classList.toggle('complete',met.size===3);
  say(talk)
 }
+let supperDone=read('sardines')==='yes';
 function say(which){
  const choices=[],ask=(a,b,key)=>choices.push([tr(a,b),key]);let line,actor='knight';talk=which;
  switch(which){
@@ -591,8 +592,39 @@ function say(which){
  if(met.size===3)ask('拍张合照','Take a photo','snap');else for(const i of npcs)if(!met.has(i))ask(title(i),title(i),i);break;
  case 'knot':line=tr('红绳的两端各系着一枚小铜铃。轻轻一拉，窗外的雪就下得更密了。','Two little bells hang from the red cord. One gentle tug and the snow falls faster.');break;
  case 'photo':line=tr('快门响的时候，白猫刚好舔了一下鼻子。','The white cat licked its nose just as the shutter clicked.');ask('再看合照','View photo','snap');break;
- case 'self':line=miles>=640?tr('听。走过的雪夜，都在剑里响。','Listen. Every winter I crossed still rings in the steel.'):miles>=320?tr('第一道光，是我回头去捡剑的那一晚。','The first mark lit up the night I went back for my sword.'):tr('天亮前我来过这里。那时，剑还拔不出鞘。','I stood here before dawn. Back then I could barely draw this sword.');break;
+ case 'self':
+  line=miles>=640?tr('下次过山口，记得带开罐器。','Next time we cross the pass, I’m packing a tin opener.'):
+       miles>=320?tr('上回过山口，剑刃崩了三处。铁匠只收了两处的钱。','Three nicks in the blade on the last crossing. The smith only charged me for two.'):
+       tr('我的剑鞘上有一排小牙印。白猫说是狼。','Little tooth marks all down the scabbard. White Cat says it was wolves.');
+  break;
+ case 'tin':
+  actor='white';line=tr('我替你掷过先攻了。你第二个。','I rolled initiative for you. You’re going second.');
+  ask('谁先？','Who’s first?','tinFirst');break;
+ case 'tinFirst':
+  actor='white';line=tr('罐头。','The tin.');
+  ask('它掷了多少？','What did it roll?','tinRoll');
+  ask('等它先动','Wait for it to move','tinWait');break;
+ case 'tinRoll':
+  actor='white';line=tr('它滚到桌子底下去了。等我一下。','Off the table. Hang on.');
+  ask('拿剑撬开','Use the sword','tinOpen');break;
+ case 'tinWait':
+  line=tr('主持人翻了半天书。罐头也在等我先动。','The GM looks it up. Apparently the tin is waiting for me to move.');
+  ask('好吧。我拔剑。','Fine. I draw my sword.','tinOpen');break;
+ case 'tinOpen':
+  line=tr('开了。三条沙丁鱼。我一条，白猫一条。','Got it open. Three sardines. One for me, one for White Cat.');
+  ask('第三条呢？','And the third?','tinSill');break;
+ case 'tinSill':
+  line=tr('我把窗推开一条缝。一只灰爪子勾走了碟子。','I slide the window up an inch. A grey paw takes the saucer.');
+  ask('等一等','Wait a moment','tinPlate');break;
+ case 'tinFish':
+  actor='silver';line=tr('你留窗缝的时候，能不能再开大一点？碟子好过，胡子不好过。','Could you open the window a bit wider next time? The saucer fits. My whiskers don’t.');break;
+ case 'tinPlate':
+  if(!supperDone){supperDone=true;write('sardines','yes')}
+  line=tr('碟子又递了回来。舔得干干净净。','The saucer comes back, licked clean.');break;
  }
+ if(!mounted && (which==='self'||(!supperDone && (which==='hello'||which==='return'))))
+  ask('那罐沙丁鱼……','About the sardines…','tin');
+ if(supperDone && (which==='silver'||which==='silver2'))ask('鱼好吃吗？','How was the fish?','tinFish');
  who=actor;
  if(mounted){
   if(which==='ride'||which==='home')ask('推门去雪径','Ride into snow','door');
@@ -602,7 +634,7 @@ function say(which){
   ask('捎我一程','Give me a lift','lift');
   if(which!=='drift')ask('挪个窝','Change seats','mist')
  }
- if(actor!=='knight'&&met.size===3)ask('去树下合影','Group photo','tree');
+ if(actor!=='knight'&&met.size===3&&!which.startsWith('tin'))ask('去树下合影','Group photo','tree');
  $('speaker').textContent=title(actor);$('speech').textContent=line;$('choices').replaceChildren();portrait($('face'),who,1.35);
  for(const [label,k] of choices){
   let b=document.createElement('button');b.textContent=label;b.dataset.reply=k;b.onclick=()=>{chime(740);if(k==='lift')go('lift');else if(k==='off')dismount();else if(k==='mist')switchSeat(true);else if(k==='snap')snap();else if(zones[k]||k==='vision')go(k);else say(k)};$('choices').append(b)
